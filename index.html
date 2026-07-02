@@ -1,1555 +1,1003 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>视频号游戏玩家内容偏好与行为调研 Demo</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>游戏玩家视频号内容调研问卷 Demo</title>
   <style>
     :root {
-      --bg: #f6f7f4;
-      --panel: #ffffff;
-      --ink: #20211f;
-      --muted: #666b64;
-      --line: #d9ded7;
-      --soft: #eef2ec;
-      --teal: #2f8f83;
-      --teal-dark: #21675f;
-      --coral: #e46f52;
-      --sun: #f2c14e;
-      --blue: #5276a7;
-      --green: #6aa65c;
-      --danger: #b94b3f;
-      --shadow: 0 14px 42px rgba(38, 41, 38, 0.10);
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #15171a;
+      --muted: #666d78;
+      --line: #d9dde4;
+      --soft: #edf0f4;
+      --accent: #176b5f;
+      --accent-weak: #dbeee9;
+      --danger: #b42318;
+      --shadow: 0 18px 50px rgba(27, 34, 45, 0.10);
     }
 
     * { box-sizing: border-box; }
-
-    html, body { margin: 0; min-height: 100%; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       color: var(--ink);
-      background:
-        linear-gradient(90deg, rgba(47, 143, 131, 0.06) 0 1px, transparent 1px 100%),
-        linear-gradient(180deg, rgba(228, 111, 82, 0.04) 0 1px, transparent 1px 100%),
-        var(--bg);
-      background-size: 44px 44px;
-      letter-spacing: 0;
+      background: var(--bg);
     }
 
-    button, input, select, textarea {
-      font: inherit;
-      letter-spacing: 0;
-    }
-
-    button {
-      border: 0;
-      cursor: pointer;
-    }
+    button, input, textarea { font: inherit; }
 
     .app {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 1fr);
     }
 
     .rail {
-      padding: 28px 24px;
-      border-right: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.74);
       position: sticky;
       top: 0;
       height: 100vh;
+      padding: 28px 24px;
+      border-right: 1px solid var(--line);
+      background: #fff;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
 
-    .brand {
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric div {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfd;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section-list li {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .section-list li.active {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: var(--accent-weak);
+      font-weight: 650;
+    }
+
+    .rail-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .main {
+      padding: 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .survey {
+      width: min(980px, 100%);
+    }
+
+    .topbar {
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .brandMark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: conic-gradient(from 180deg, var(--teal), var(--sun), var(--coral), var(--blue), var(--teal));
-      border: 1px solid rgba(32, 33, 31, 0.08);
-      flex: 0 0 auto;
-    }
-
-    .meta {
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: 13px;
-    }
-
-    .progressBox {
-      display: grid;
-      gap: 9px;
-    }
-
-    .progressText {
-      display: flex;
       justify-content: space-between;
-      color: var(--muted);
-      font-size: 13px;
+      gap: 16px;
     }
 
-    .progressTrack {
-      height: 8px;
-      background: #e6ebe5;
-      border-radius: 4px;
+    .progress-wrap {
+      flex: 1;
+      height: 10px;
+      background: #e3e7ed;
+      border-radius: 999px;
       overflow: hidden;
     }
 
-    .progressFill {
+    .progress {
       height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, var(--teal), var(--sun));
+      width: 0%;
+      background: var(--accent);
       transition: width 180ms ease;
     }
 
-    .partList {
-      display: grid;
-      gap: 8px;
-      padding-top: 6px;
-    }
-
-    .partItem {
-      display: grid;
-      grid-template-columns: 10px 1fr;
-      gap: 10px;
-      align-items: start;
+    .counter {
+      min-width: 96px;
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.45;
+      text-align: right;
     }
 
-    .partDot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-top: 5px;
-      background: #c9d1c8;
-    }
-
-    .partItem.active {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .partItem.active .partDot {
-      background: var(--coral);
-    }
-
-    .railFooter {
-      margin-top: auto;
-      border-top: 1px solid var(--line);
-      padding-top: 16px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.65;
-    }
-
-    main {
-      padding: 32px;
-      display: grid;
-      align-items: center;
-    }
-
-    .surveyShell {
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      background: var(--panel);
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
 
-    .hero {
-      height: 138px;
-      background-image: url("assets/survey_header.png");
-      background-size: cover;
-      background-position: center;
+    .question-head {
+      padding: 24px 28px 20px;
       border-bottom: 1px solid var(--line);
     }
 
-    .content {
-      padding: 34px;
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .kicker {
-      color: var(--teal-dark);
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 12px;
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #3c4450;
+      font-size: 12px;
+      font-weight: 650;
     }
 
-    h1, h2 {
+    .question-title {
       margin: 0;
-      line-height: 1.25;
+      font-size: 22px;
+      line-height: 1.45;
+      letter-spacing: 0;
     }
 
-    h1 {
-      font-size: 28px;
-      max-width: 720px;
-    }
-
-    h2 {
-      font-size: 23px;
-      max-width: 760px;
-    }
-
-    .lead {
-      margin: 16px 0 0;
-      color: var(--muted);
-      line-height: 1.75;
-      max-width: 780px;
-    }
-
-    .questionHead {
-      display: flex;
-      justify-content: space-between;
-      gap: 18px;
-      align-items: flex-start;
-      margin-bottom: 22px;
-    }
-
-    .questionId {
+    .logic-note {
+      margin-top: 12px;
       color: var(--muted);
       font-size: 13px;
-      white-space: nowrap;
-      padding-top: 5px;
+      line-height: 1.6;
     }
 
-    .help {
-      margin-top: 10px;
-      color: var(--muted);
-      line-height: 1.65;
-      font-size: 14px;
-    }
-
-    .reactionGuide {
-      margin: -6px 0 18px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .reactionCard {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fbfcfa;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: 44px 1fr;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .reactionIcon {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #111;
-      border: 1px solid #20211f;
-    }
-
-    .reactionName {
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .reactionNote {
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .optionLabel {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .optionIcon,
-    .matrixIcon,
-    .smallIcon {
-      border-radius: 6px;
-      object-fit: cover;
-      background: #111;
-      border: 1px solid #20211f;
-      flex: 0 0 auto;
-    }
-
-    .optionIcon {
-      width: 28px;
-      height: 28px;
-    }
-
-    .matrixHead {
-      display: inline-grid;
-      justify-items: center;
-      gap: 5px;
-      line-height: 1.35;
-    }
-
-    .matrixIcon {
-      width: 24px;
-      height: 24px;
-    }
-
-    .matrixNote {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.3;
-    }
-
-    .smallIcon {
-      width: 22px;
-      height: 22px;
+    .body {
+      padding: 24px 28px 28px;
     }
 
     .options {
       display: grid;
-      gap: 10px;
+      gap: 12px;
     }
 
     .option {
-      min-height: 48px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
       display: grid;
       grid-template-columns: 22px 1fr;
       gap: 12px;
-      align-items: center;
-      padding: 12px 14px;
+      align-items: start;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
       background: #fff;
-      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
     }
 
     .option:hover {
-      border-color: #aeb9ae;
-      background: #fcfdfb;
+      border-color: #9aa3af;
+      background: #fbfcfd;
+    }
+
+    .option input {
+      margin-top: 3px;
+      accent-color: var(--accent);
     }
 
     .option.selected {
-      border-color: var(--teal);
-      background: #edf7f3;
+      border-color: var(--accent);
+      background: var(--accent-weak);
     }
 
-    .controlShape {
-      width: 20px;
-      height: 20px;
-      border: 2px solid #aeb8ad;
-      display: grid;
-      place-items: center;
-      background: #fff;
+    .option.disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
     }
 
-    .single .controlShape {
-      border-radius: 50%;
+    .option-text {
+      line-height: 1.55;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
-    .multi .controlShape {
-      border-radius: 5px;
-    }
-
-    .selected .controlShape {
-      border-color: var(--teal);
-      background: var(--teal);
-    }
-
-    .single.selected .controlShape::after {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fff;
-    }
-
-    .multi.selected .controlShape::after {
-      content: "";
-      width: 8px;
-      height: 12px;
-      border-right: 2px solid #fff;
-      border-bottom: 2px solid #fff;
-      transform: rotate(40deg) translateY(-1px);
-    }
-
-    .otherInput,
-    .textInput,
-    .selectInput {
+    .text-input {
       width: 100%;
+      min-height: 48px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 13px 14px;
-      color: var(--ink);
-      background: #fff;
+      padding: 12px 14px;
       outline: none;
+      background: #fff;
     }
 
-    .otherInput {
-      margin-top: 10px;
-      grid-column: 2;
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-weak);
     }
 
-    .textInput:focus,
-    .selectInput:focus,
-    .otherInput:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(47, 143, 131, 0.14);
-    }
-
-    .matrixWrap {
+    .matrix {
       overflow-x: auto;
       border: 1px solid var(--line);
       border-radius: 8px;
     }
 
-    table.matrix {
+    table {
       width: 100%;
-      min-width: 840px;
+      min-width: 680px;
       border-collapse: collapse;
       background: #fff;
     }
 
-    .matrix th,
-    .matrix td {
+    th, td {
       border-bottom: 1px solid var(--line);
       border-right: 1px solid var(--line);
-      padding: 12px 10px;
-      vertical-align: middle;
+      padding: 12px;
+      vertical-align: top;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    th:last-child, td:last-child { border-right: 0; }
+    tr:last-child td { border-bottom: 0; }
+
+    th {
+      background: #f4f6f8;
+      font-weight: 700;
       text-align: center;
-      font-size: 13px;
     }
 
-    .matrix th {
-      background: #f0f4ef;
-      font-weight: 700;
-      color: var(--ink);
+    td:first-child {
+      width: 260px;
+      font-weight: 600;
     }
 
-    .matrix th:first-child,
-    .matrix td:first-child {
-      text-align: left;
-      width: 160px;
-      font-weight: 700;
-      position: sticky;
-      left: 0;
-      background: #fff;
-      z-index: 1;
+    td:not(:first-child) {
+      text-align: center;
     }
 
-    .matrix th:first-child {
-      background: #f0f4ef;
-      z-index: 2;
-    }
-
-    .matrix tr:last-child td {
-      border-bottom: 0;
-    }
-
-    .matrixToggle {
-      min-width: 28px;
-      min-height: 28px;
-      border: 1px solid #b8c3b7;
-      border-radius: 6px;
-      background: #fff;
-    }
-
-    .matrixToggle.selected {
-      background: var(--teal);
-      border-color: var(--teal);
-      position: relative;
-    }
-
-    .matrixToggle.selected::after {
-      content: "";
-      position: absolute;
-      left: 10px;
-      top: 5px;
-      width: 7px;
-      height: 13px;
-      border-right: 2px solid #fff;
-      border-bottom: 2px solid #fff;
-      transform: rotate(40deg);
-    }
-
-    .matrixCards {
-      display: none;
-      gap: 12px;
-    }
-
-    .matrixCard {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 14px;
-      background: #fff;
-    }
-
-    .matrixTitle {
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .smallOptions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .smallToggle {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-      padding: 10px 11px;
-      min-height: 42px;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .smallToggle.selected {
-      border-color: var(--teal);
-      background: #edf7f3;
-      color: var(--teal-dark);
-      font-weight: 700;
-    }
-
-    .notice {
-      margin-top: 14px;
-      border-left: 4px solid var(--sun);
-      background: #fff8df;
-      padding: 12px 14px;
-      color: #5d512e;
-      line-height: 1.65;
-      border-radius: 0 8px 8px 0;
-      font-size: 14px;
-    }
-
-    .error {
-      min-height: 22px;
-      color: var(--danger);
-      margin-top: 16px;
-      font-size: 14px;
-      line-height: 1.55;
+    .matrix input {
+      accent-color: var(--accent);
+      transform: translateY(2px);
     }
 
     .actions {
-      margin-top: 28px;
       display: flex;
       justify-content: space-between;
-      gap: 12px;
       align-items: center;
-      border-top: 1px solid var(--line);
-      padding-top: 20px;
+      gap: 12px;
+      margin-top: 24px;
     }
 
-    .buttonGroup {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .btn {
+    .button {
       min-height: 42px;
+      border: 1px solid var(--ink);
       border-radius: 8px;
-      padding: 0 18px;
-      font-weight: 700;
-      background: #e8ede6;
+      padding: 0 16px;
+      background: #fff;
       color: var(--ink);
-      border: 1px solid #d8dfd6;
+      cursor: pointer;
+      font-weight: 650;
     }
 
-    .btn.primary {
-      background: var(--teal);
-      border-color: var(--teal);
+    .button.primary {
+      background: var(--ink);
       color: #fff;
     }
 
-    .btn.warn {
-      background: #fff3ed;
-      border-color: #f0c3b5;
-      color: #9b4935;
+    .button.ghost {
+      border-color: var(--line);
+      color: var(--muted);
     }
 
-    .btn:disabled {
-      opacity: 0.5;
+    .button:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .error {
+      margin-top: 14px;
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 20px;
+    }
+
+    .completion {
+      display: grid;
+      gap: 16px;
     }
 
     .summary {
       display: grid;
-      gap: 12px;
+      gap: 10px;
+      max-height: 420px;
+      overflow: auto;
+      padding-right: 4px;
     }
 
-    .summaryItem {
+    .summary-item {
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 13px 14px;
-      background: #fff;
+      padding: 12px 14px;
+      background: #fbfcfd;
     }
 
-    .summaryQ {
+    .summary-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .summary-item span {
       color: var(--muted);
       font-size: 13px;
       line-height: 1.55;
-      margin-bottom: 6px;
-    }
-
-    .summaryA {
-      line-height: 1.6;
       white-space: pre-wrap;
     }
 
-    .terminate {
-      border-left: 4px solid var(--coral);
-      background: #fff3ed;
-      padding: 14px 16px;
-      border-radius: 0 8px 8px 0;
-      line-height: 1.7;
-      color: #6f3c2e;
-    }
-
-    .mobileTop {
-      display: none;
-      background: rgba(255, 255, 255, 0.9);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    @media (max-width: 880px) {
+    @media (max-width: 860px) {
       .app {
         display: block;
       }
-
       .rail {
+        position: static;
+        height: auto;
+        padding: 20px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .metric, .section-list {
         display: none;
       }
-
-      .mobileTop {
-        display: block;
+      .main {
+        padding: 18px;
       }
-
-      main {
-        padding: 16px;
+      .question-head, .body {
+        padding-left: 18px;
+        padding-right: 18px;
       }
-
-      .surveyShell {
-        box-shadow: none;
+      .question-title {
+        font-size: 19px;
       }
-
-      .hero {
-        height: 108px;
-      }
-
-      .content {
-        padding: 22px 18px;
-      }
-
-      h1 { font-size: 24px; }
-      h2 { font-size: 20px; }
-
-      .questionHead {
-        display: grid;
-      }
-
-      .questionId {
-        white-space: normal;
-      }
-
-      .reactionGuide {
-        grid-template-columns: 1fr;
-      }
-
       .actions {
-        align-items: stretch;
         flex-direction: column-reverse;
+        align-items: stretch;
       }
-
-      .buttonGroup,
-      .btn {
+      .button {
         width: 100%;
-      }
-
-      .buttonGroup {
-        display: grid;
-        grid-template-columns: 1fr;
-      }
-
-      .matrixWrap {
-        display: none;
-      }
-
-      .matrixCards {
-        display: grid;
-      }
-
-      .smallOptions {
-        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="mobileTop">
-    <div class="progressText">
-      <span id="mobilePart">问卷 Demo</span>
-      <span id="mobileCount">0%</span>
-    </div>
-    <div class="progressTrack" aria-hidden="true"><div class="progressFill" id="mobileProgress"></div></div>
-  </div>
-
   <div class="app">
     <aside class="rail">
       <div class="brand">
-        <div class="brandMark" aria-hidden="true"></div>
-        <div>视频号游戏玩家<br>内容偏好调研 Demo</div>
+        <h1>游戏玩家视频号内容调研问卷</h1>
+        <p>互动 HTML demo</p>
       </div>
-      <div class="meta">用于内部试填和逻辑检查。当前版本根据 Excel「内外兴趣说明版」整理成可交互流程。</div>
-      <div class="progressBox">
-        <div class="progressText"><span>完成进度</span><span id="progressPct">0%</span></div>
-        <div class="progressTrack" aria-hidden="true"><div class="progressFill" id="progressFill"></div></div>
+      <div class="metric">
+        <div><strong id="answeredCount">0</strong><span>已答题</span></div>
+        <div><strong id="visibleCount">0</strong><span>当前题量</span></div>
       </div>
-      <div class="partList" id="partList"></div>
-      <div class="railFooter">核心观察：主玩游戏分群下，视频号内容接触与互动表达是否存在差异。</div>
+      <ul class="section-list" id="sectionList"></ul>
+      <div class="rail-actions">
+        <button class="button ghost" type="button" id="resetBtn">重置</button>
+      </div>
     </aside>
 
-    <main>
-      <section class="surveyShell" aria-live="polite">
-        <div class="hero" aria-hidden="true"></div>
-        <div class="content" id="screen"></div>
+    <main class="main">
+      <section class="survey">
+        <div class="topbar">
+          <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+          <div class="counter" id="counter"></div>
+        </div>
+        <div class="panel" id="panel"></div>
       </section>
     </main>
   </div>
 
   <script>
-    const gameOptions = [
-      { value: "1", label: "MOBA 类：王者荣耀、英雄联盟手游" },
-      { value: "2", label: "战术竞技射击：和平精英" },
-      { value: "3", label: "FPS 射击类：穿越火线 CF 手游、三角洲行动" },
-      { value: "4", label: "自走棋：金铲铲之战" },
-      { value: "5", label: "二次元开放世界：原神、鸣潮、明日方舟：终末地" },
-      { value: "6", label: "二次元回合制：崩坏：星穹铁道" },
-      { value: "7", label: "横版动作：地下城与勇士（DNF 端游、DNF 手游）" },
-      { value: "8", label: "非对称对抗：第五人格" },
-      { value: "9", label: "武侠开放世界：逆水寒、燕云十六声" },
-      { value: "10", label: "乙女恋爱向：恋与深空、恋与制作人、光与夜之恋" },
-      { value: "11", label: "国风回合 MMO：梦幻西游、大话西游全系列" },
-      { value: "12", label: "派对休闲游戏：蛋仔派对、圆梦之星" },
-      { value: "13", label: "独立棋牌 APP：麻将、斗地主等棋牌类游戏" },
-      { value: "14", label: "微信 / 抖音小程序休闲小游戏" },
-      { value: "98", label: "其他，请注明：__________", other: true },
-      { value: "99", label: "近3个月没有玩过任何游戏", exclusive: true, terminate: true }
-    ];
+    const QUESTIONS = [{"sheet": "甄别", "section": "开场说明", "type": "说明", "id": "T0", "text": "本问卷想了解：您的游戏偏好与在视频号内浏览与互动的内容。本问卷会先确认您的性别、年龄、城市、视频号使用习惯与游戏偏好。", "logic": "所有受访者先显示", "purpose": "建立答题语境", "note": "受访者可见", "rowIndex": 3, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "单选", "id": "S1", "text": "请问您的性别是？（单选）", "logic": "用于性别配额/甄别", "purpose": "性别", "note": "由基本信息前置", "rowIndex": 4, "options": [{"code": "1", "rawCode": "1", "text": "男", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "女", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "填空", "id": "S2", "text": "请问您的实际年龄是多少呢？________(填空）", "logic": "用于年龄配额/甄别；可与S3年龄区间校验", "purpose": "年龄", "note": "由基本信息前置", "rowIndex": 7, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "单选", "id": "S3", "text": "请再次确认您的年龄区间。（单选）", "logic": "用于年龄配额/甄别", "purpose": "年龄段", "note": "由基本信息前置", "rowIndex": 8, "options": [{"code": "1", "rawCode": "1", "text": "18岁以下", "logic": "结束访问", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "18-25岁", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "26-30岁", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "31-35岁", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "36-40岁", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "41-45岁", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "46-50岁", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "51-55岁", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "56-60岁", "logic": "", "purpose": "", "note": ""}, {"code": "10", "rawCode": "10", "text": "60岁以上", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "单选", "id": "S4", "text": "请问您现在居住的城市是哪一个？（单选）", "logic": "腾讯问卷自带的城市列表；用于城市配额/甄别", "purpose": "城市", "note": "由基本信息前置", "rowIndex": 19, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "单选", "id": "S6", "text": "最近1个月，您使用微信视频号的频率是？【单选】", "logic": "选项5结束访问", "purpose": "视频号使用准入/使用频率", "note": "先确认视频号场景", "rowIndex": 27, "options": [{"code": "1", "rawCode": "1", "text": "几乎每天使用", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "每周4-5天", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "每周1-3天", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "少于每周1天", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "最近1个月没有使用过微信视频号", "logic": "结束访问", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "多选", "id": "S7", "text": "最近3个月，您玩过以下哪些游戏类型？【多选】", "logic": "选项顺序随机，最后两项固定", "purpose": "游戏样本准入/游戏标签", "note": "游戏只用于后续分组", "rowIndex": 33, "options": [{"code": "1", "rawCode": "1", "text": "MOBA类：王者荣耀、英雄联盟手游", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "战术竞技射击：和平精英", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "FPS射击类：穿越火线CF手游、三角洲行动", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "自走棋：金铲铲之战", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "二次元开放世界：原神、鸣潮、明日方舟：终末地", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "二次元回合制：崩坏：星穹铁道", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "横版动作：地下城与勇士（DNF端游、DNF手游）", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "非对称对抗：第五人格", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "武侠开放世界：逆水寒、燕云十六声", "logic": "", "purpose": "", "note": ""}, {"code": "10", "rawCode": "10", "text": "乙女恋爱向：恋与深空、恋与制作人、光与夜之恋", "logic": "", "purpose": "", "note": ""}, {"code": "11", "rawCode": "11", "text": "国风回合MMO：梦幻西游、大话西游全系列", "logic": "", "purpose": "", "note": ""}, {"code": "12", "rawCode": "12", "text": "派对休闲游戏：蛋仔派对、圆梦之星", "logic": "", "purpose": "", "note": ""}, {"code": "13", "rawCode": "13", "text": "独立棋牌APP：麻将、斗地主等棋牌类游戏", "logic": "", "purpose": "", "note": ""}, {"code": "14", "rawCode": "14", "text": "微信/抖音小程序休闲小游戏", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}, {"code": "99", "rawCode": "99", "text": "近3个月没有玩过任何游戏", "logic": "结束访问/剔除，固定，与其他选项互斥", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "甄别", "section": "甄别", "type": "单选", "id": "S8", "text": "最近3个月，您最常玩的是哪一个游戏类型？【单选】", "logic": "显示S7选择选项；如S7仅选1项可自动带入", "purpose": "主玩游戏分群", "note": "游戏只作为分组标签", "rowIndex": 50, "options": [{"code": "1", "rawCode": "1", "text": "MOBA类：王者荣耀、英雄联盟手游", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "战术竞技射击：和平精英", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "FPS射击类：穿越火线CF手游、三角洲行动", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "自走棋：金铲铲之战", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "二次元开放世界：原神、鸣潮、明日方舟：终末地", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "二次元回合制：崩坏：星穹铁道", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "横版动作：地下城与勇士（DNF端游、DNF手游）", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "非对称对抗：第五人格", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "武侠开放世界：逆水寒、燕云十六声", "logic": "", "purpose": "", "note": ""}, {"code": "10", "rawCode": "10", "text": "乙女恋爱向：恋与深空、恋与制作人、光与夜之恋", "logic": "", "purpose": "", "note": ""}, {"code": "11", "rawCode": "11", "text": "国风回合MMO：梦幻西游、大话西游全系列", "logic": "", "purpose": "", "note": ""}, {"code": "12", "rawCode": "12", "text": "派对休闲游戏：蛋仔派对、圆梦之星", "logic": "", "purpose": "", "note": ""}, {"code": "13", "rawCode": "13", "text": "独立棋牌APP：麻将、斗地主等棋牌类游戏", "logic": "", "purpose": "", "note": ""}, {"code": "14", "rawCode": "14", "text": "微信/抖音小程序休闲小游戏", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "视频号行为与内容", "section": "过渡说明", "type": "说明", "id": "T1", "text": "说明：刚才有关游戏问题只是为了了解您的游戏偏好。接下来请回想您最近1个月浏览视频号时的真实情况，不限定游戏内容。", "logic": "接在S8后显示；所有有效样本出示", "purpose": "从游戏分组转入视频号内容行为", "note": "受访者可见", "rowIndex": 3, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "视频号行为与内容", "section": "视频号整体行为", "type": "单选", "id": "A1", "text": "最近1个月，您每天使用视频号的时长大致在哪个区间？【单选】", "logic": "所有有效样本出示", "purpose": "观看深度/使用强度", "note": "请按整体视频号使用回答，不限定游戏内容", "rowIndex": 4, "options": [{"code": "1", "rawCode": "1", "text": "5分钟以内", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "5-15分钟", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "16-30分钟", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "31-60分钟", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "1小时以上", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "视频号行为与内容", "section": "视频号整体行为", "type": "多选", "id": "A2", "text": "最近1个月，您在视频号整体上做过以下哪些行为？【多选】", "logic": "选项顺序随机，最后一项固定", "purpose": "整体互动基线/答题热身", "note": "先问整体视频号行为，下一题再问具体内容类型", "rowIndex": 10, "options": [{"code": "1", "rawCode": "1", "text": "浏览视频", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "关注账号", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "点“爱心赞”", "logic": "", "purpose": "爱心赞会被朋友看到，属于半公开社交", "note": ""}, {"code": "4", "rawCode": "4", "text": "点“大拇指赞”", "logic": "", "purpose": "大拇指赞不会被朋友看到，属于个人偏好", "note": ""}, {"code": "5", "rawCode": "5", "text": "评论", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "转发给好友/群", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "推荐/分享给朋友圈", "logic": "", "purpose": "", "note": ""}, {"code": "99", "rawCode": "99", "text": "以上都没有", "logic": "与其他选项互斥，固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "视频号行为与内容", "section": "内容与行为", "type": "多选", "id": "A3", "text": "最近1个月，您在视频号中经常看到哪些类型的内容？【多选，最多选3项】", "logic": "选项顺序随机，最后两项固定；最多选3项", "purpose": "看到内容/内部兴趣入口", "note": "不限定游戏内容，请按真实刷到的内容回答", "rowIndex": 19, "options": [{"code": "1", "rawCode": "1", "text": "游戏/电竞", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "搞笑/解压", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "短剧/影视娱乐", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "颜值/才艺/音乐舞蹈", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "美食/生活/旅游", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "亲子/家庭/宠物", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "健康/运动/养生", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "财经/商业/职场", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "科技/数码/AI", "logic": "", "purpose": "", "note": ""}, {"code": "10", "rawCode": "10", "text": "知识/文化/历史", "logic": "", "purpose": "", "note": ""}, {"code": "11", "rawCode": "11", "text": "社会新闻/热点", "logic": "", "purpose": "", "note": ""}, {"code": "12", "rawCode": "12", "text": "情感关系", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}, {"code": "99", "rawCode": "99", "text": "没有特别固定偏好，但以上为相对更常看到的内容", "logic": "固定，不与其他选项互斥", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "内容与行为", "type": "矩阵多选", "id": "A4", "text": "最近1个月针对您经常看到的每一类内容，请选择您通常会进行的行为。【矩阵多选】", "logic": "行：显示A3选择的内容；列：以下行为形式，可多选", "purpose": "内容×行为矩阵", "note": "核心题：同一类内容可能只看不互动，也可能点赞/评论/转发", "rowIndex": 34, "options": [], "rows": [{"code": "1", "rawCode": "1", "text": "游戏/电竞", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "搞笑/解压", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "短剧/影视娱乐", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "颜值/才艺/音乐舞蹈", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "美食/生活/旅游", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "亲子/家庭/宠物", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "健康/运动/养生", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "财经/商业/职场", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "科技/数码/AI", "logic": "", "purpose": "", "note": ""}, {"code": "10", "rawCode": "10", "text": "知识/文化/历史", "logic": "", "purpose": "", "note": ""}, {"code": "11", "rawCode": "11", "text": "社会新闻/热点", "logic": "", "purpose": "", "note": ""}, {"code": "12", "rawCode": "12", "text": "情感关系", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "", "purpose": "", "note": ""}], "cols": [{"code": "1", "rawCode": "1", "text": "只浏览，不互动", "logic": "与其他列互斥", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "关注相关账号", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "点“大拇指赞”", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "点“爱心赞”", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "评论", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "转发给好友/群", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "推荐/分享给朋友圈", "logic": "", "purpose": "", "note": ""}], "maxSelect": null, "internal": false, "matrixRowLabel": "显示A3选择的内容类型", "matrixColLabel": "互动形式"}, {"sheet": "视频号行为与内容", "section": "过渡说明", "type": "说明", "id": "T2", "text": "接下来我们会针对您经常看到的内容进行进一步挖掘，理解您的观看体验", "logic": "A4后、A5前显示", "purpose": "进入游戏内容触点补充题", "note": "受访者可见", "rowIndex": 57, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "视频号行为与内容", "section": "1-深度挖掘", "type": "多选", "id": "A5", "text": "在【游戏/电竞】内容里，除了常规攻略和赛事，您更愿意继续看的表达角度是？【多选，最多选3项】", "logic": "A3选择1出示；选项顺序随机，其他固定；最多选3项", "purpose": "游戏内容表达角度", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 58, "options": [{"code": "1", "rawCode": "1", "text": "高阶操作/实战提升，看完对自己玩游戏有帮助", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "新手避坑/版本变化，用很短时间讲清重点", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "主播真实试玩/吐槽，像真人体验而不是硬讲解", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "剧情、世界观、角色设定，帮助理解游戏魅力", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "玩家共鸣/游戏生活，说出同类玩家的处境和情绪", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "高光名场面/搞笑整活，看起来爽或有梗", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "和朋友/队友有关的话题，适合发给一起玩的人", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "1-深度挖掘", "type": "多选", "id": "A6", "text": "哪些点会让您觉得一条【游戏/电竞】视频值得点赞、评论或转发？【多选，最多选3项】", "logic": "A3选择1出示；选项顺序随机，其他固定；最多选3项", "purpose": "游戏内容互动触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 67, "options": [{"code": "1", "rawCode": "1", "text": "对自己正在玩的游戏有直接帮助", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "观点专业可信，能讲出玩家没注意到的细节", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "场面燃、爽、有反差，愿意让别人也看到", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "梗和评论区有参与感，想接话或吐槽", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "能代表玩家身份/圈层，互动不会显得突兀", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合发给队友、朋友或游戏群", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "植入自然，不像生硬广告", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "2-深度挖掘", "type": "多选", "id": "A7", "text": "在【搞笑/解压】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择2出示；选项顺序随机，其他固定；最多选3项", "purpose": "搞笑/解压细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 76, "options": [{"code": "1", "rawCode": "1", "text": "情景段子/生活小剧场", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "反转剧情/意外结局", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "魔性梗/热梗二创", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "职场、家庭或日常吐槽", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "萌娃/萌宠/熟人关系里的搞笑瞬间", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "解压治愈画面或声音", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "搞笑合集/盘点/高能剪辑", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "2-深度挖掘", "type": "多选", "id": "A8", "text": "什么样的【搞笑/解压】内容最容易让您看完或互动？【多选，最多选3项】", "logic": "A3选择2出示；选项顺序随机，其他固定；最多选3项", "purpose": "搞笑/解压吸引点", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 85, "options": [{"code": "1", "rawCode": "1", "text": "笑点来得快，不用铺垫太久", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "像自己生活里会遇到的事，有代入感", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "有意外反转，结尾让人想再看一遍", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "不低俗、不冒犯，适合公开点赞", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "评论区接梗好玩，想参与一下", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合转给朋友或群里一起笑", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "短小轻松，不需要认真理解", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "3-深度挖掘", "type": "多选", "id": "A9", "text": "在【短剧/影视娱乐】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择3出示；选项顺序随机，其他固定；最多选3项", "purpose": "短剧/影视细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 94, "options": [{"code": "1", "rawCode": "1", "text": "连续短剧/分集剧情", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "影视解说/剧情速看", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "高能片段/名场面剪辑", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "明星、综艺或娱乐热点", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "悬疑反转/爽点剧情", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "情感、家庭或关系类剧情", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "角色CP/二创混剪", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "3-深度挖掘", "type": "多选", "id": "A10", "text": "什么样的【短剧/影视娱乐】内容最容易吸引您继续看？【多选，最多选3项】", "logic": "A3选择3出示；选项顺序随机，其他固定；最多选3项", "purpose": "短剧/影视吸引点", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 103, "options": [{"code": "1", "rawCode": "1", "text": "开头冲突强，几秒内就知道看点", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "节奏快，不拖沓", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "人物关系有代入感，像身边故事", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "有悬念、反转或爽点", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "演员/角色熟悉，降低理解成本", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "能快速补剧情，不用自己找完整片源", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "评论区讨论热，想看看别人怎么理解", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "4-深度挖掘", "type": "多选", "id": "A11", "text": "在【颜值/才艺/音乐舞蹈】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择4出示；选项顺序随机，其他固定；最多选3项", "purpose": "颜值才艺细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 112, "options": [{"code": "1", "rawCode": "1", "text": "颜值/氛围感视频", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "唱歌、乐器或音乐表演", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "舞蹈、变装或舞台片段", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "穿搭、妆造、造型展示", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "有门槛的才艺或技能展示", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "直播切片/舞台切片", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "创作者日常和稳定人设", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "4-深度挖掘", "type": "多选", "id": "A12", "text": "什么样的【颜值/才艺/音乐舞蹈】内容更容易让您停留，但不一定公开互动？【多选，最多选3项】", "logic": "A3选择4出示；选项顺序随机，其他固定；最多选3项", "purpose": "颜值才艺停留与公开表达差异", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 121, "options": [{"code": "1", "rawCode": "1", "text": "画面审美强，单纯看着舒服", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "才艺真实厉害，不只是靠颜值", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "音乐、节奏或变装很抓人", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "人设自然舒服，不油腻", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "有反差感，超出第一印象", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合自己看，但不太想被熟人看到互动", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "评论区氛围轻松，看看就好", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "5-深度挖掘", "type": "多选", "id": "A13", "text": "在【美食/生活/旅游】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择5出示；选项顺序随机，其他固定；最多选3项", "purpose": "美食生活旅游细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 130, "options": [{"code": "1", "rawCode": "1", "text": "家常菜/做饭教程", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "探店美食/餐厅种草", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "城市旅行/周边游攻略", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "生活技巧/收纳整理", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "真实日常vlog", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "好物分享/消费经验", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "地方文化/风土人情", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "5-深度挖掘", "type": "多选", "id": "A14", "text": "什么样的【美食/生活/旅游】内容最容易让您收藏、转发或继续了解？【多选，最多选3项】", "logic": "A3选择5出示；选项顺序随机，其他固定；最多选3项", "purpose": "生活类内容行动触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 139, "options": [{"code": "1", "rawCode": "1", "text": "步骤清楚，自己可以照着做", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "价格、路线、店名或材料信息具体", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "真实不摆拍，像熟人经验", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "画面有食欲/有想去的冲动", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "有避坑信息，能减少踩雷", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合发给家人、朋友或一起出行的人", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "和自己所在城市或生活阶段有关", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "6-深度挖掘", "type": "多选", "id": "A15", "text": "在【亲子/家庭/宠物】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择6出示；选项顺序随机，其他固定；最多选3项", "purpose": "亲子家庭宠物细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 148, "options": [{"code": "1", "rawCode": "1", "text": "育儿经验/教育方法", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "亲子互动/家庭日常", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "家庭关系/代际沟通", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "宠物日常/萌宠故事", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "学习成长/儿童教育", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "家庭情绪共鸣", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "家庭消费/亲子宠物好物", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "6-深度挖掘", "type": "多选", "id": "A16", "text": "什么样的【亲子/家庭/宠物】内容最容易让您停留或分享？【多选，最多选3项】", "logic": "A3选择6出示；选项顺序随机，其他固定；最多选3项", "purpose": "家庭关系类内容吸引点", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 157, "options": [{"code": "1", "rawCode": "1", "text": "真实有共鸣，不像摆拍", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "能解决家庭、育儿或宠物照顾中的具体问题", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "情绪温暖治愈，看完心情更好", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "萌点明确，轻松不费脑", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "不制造焦虑，不用夸张对比吓人", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合发给家人一起看", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "给到可参考的方法或沟通方式", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "7-深度挖掘", "type": "多选", "id": "A17", "text": "在【健康/运动/养生】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择7出示；选项顺序随机，其他固定；最多选3项", "purpose": "健康运动养生细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 166, "options": [{"code": "1", "rawCode": "1", "text": "健康科普/辟谣", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "运动健身/训练方法", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "饮食营养/减脂塑形", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "作息调理/中医养生", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "疾病预防/体检提醒", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "睡眠、心理或情绪管理", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "运动打卡/改变记录", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "7-深度挖掘", "type": "多选", "id": "A18", "text": "什么样的【健康/运动/养生】内容会让您觉得值得收藏或发给家人？【多选，最多选3项】", "logic": "A3选择7出示；选项顺序随机，其他固定；最多选3项", "purpose": "健康类内容信任与分享触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 175, "options": [{"code": "1", "rawCode": "1", "text": "专业可信，有依据或来源说明", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "动作、方法或步骤讲得清楚", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "不夸张、不贩卖焦虑", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "和自己或家人的情况有关", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "简短可执行，今天就能试", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "有前后对比或明确效果说明", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "提醒及时，能帮助避免风险", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "8-深度挖掘", "type": "多选", "id": "A19", "text": "在【财经/商业/职场】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择8出示；选项顺序随机，其他固定；最多选3项", "purpose": "财经商业职场细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 184, "options": [{"code": "1", "rawCode": "1", "text": "宏观热点/政策解读", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "投资理财知识", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "商业案例/商业人物", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "职场技能/办公效率", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "副业创业/赚钱机会", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "消费避坑/价格分析", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "行业趋势/公司观察", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "8-深度挖掘", "type": "多选", "id": "A20", "text": "什么样的【财经/商业/职场】内容更容易让您公开点赞、评论或转发？【多选，最多选3项】", "logic": "A3选择8出示；选项顺序随机，其他固定；最多选3项", "purpose": "正向社交表达内容要素", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 193, "options": [{"code": "1", "rawCode": "1", "text": "观点清晰，有自己的判断", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "能解释大家看不懂的热点", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "给到实际可用的方法", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "信息来源可信，不像带节奏", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "不夸大收益，不制造暴富焦虑", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "可以当谈资，显得自己有关注和判断", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "适合收藏后慢慢看", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "9-深度挖掘", "type": "多选", "id": "A21", "text": "在【科技/数码/AI】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择9出示；选项顺序随机，其他固定；最多选3项", "purpose": "科技数码AI细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 202, "options": [{"code": "1", "rawCode": "1", "text": "手机/数码产品测评", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "AI工具教程/玩法演示", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "软件/效率工具技巧", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "科技新闻/前沿趋势", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "智能汽车/硬件设备", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "产品开箱/横向对比", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "解决具体问题的实用技巧", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "9-深度挖掘", "type": "多选", "id": "A22", "text": "什么样的【科技/数码/AI】内容最容易让您停留、收藏或分享？【多选，最多选3项】", "logic": "A3选择9出示；选项顺序随机，其他固定；最多选3项", "purpose": "科技类内容吸引点", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 211, "options": [{"code": "1", "rawCode": "1", "text": "能解决一个具体问题", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "对比结论明确，帮我做选择", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "新工具可以直接上手使用", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "讲得简单，不装专业术语", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "看起来可信，不像软广", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "有新鲜感，让人觉得跟上趋势", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "适合分享给同事、朋友或家人", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "10-深度挖掘", "type": "多选", "id": "A23", "text": "在【知识/文化/历史】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择10出示；选项顺序随机，其他固定；最多选3项", "purpose": "知识文化历史细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 220, "options": [{"code": "1", "rawCode": "1", "text": "历史故事/人物讲解", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "人文艺术/作品解读", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "国风传统/非遗文化", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "书籍、读书或知识分享", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "语言学习/学习方法", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "科学科普/冷知识", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "文化观点/社会观察", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "10-深度挖掘", "type": "多选", "id": "A24", "text": "什么样的【知识/文化/历史】内容更容易让您点赞、评论或推荐给别人？【多选，最多选3项】", "logic": "A3选择10出示；选项顺序随机，其他固定；最多选3项", "purpose": "文化知识类公开表达触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 229, "options": [{"code": "1", "rawCode": "1", "text": "有明确知识增量，看完觉得有收获", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "讲法通俗，有故事感", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "观点有格局，适合公开表达认同", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "内容正向体面，被熟人看到也合适", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "能成为聊天谈资或提升品味感", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "不说教，不把人架得很高", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "和热点、节日或公共话题有关", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "11-深度挖掘", "type": "多选", "id": "A25", "text": "在【社会新闻/热点】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择11出示；选项顺序随机，其他固定；最多选3项", "purpose": "新闻热点细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 238, "options": [{"code": "1", "rawCode": "1", "text": "本地新闻/城市事件", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "社会事件跟进", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "民生政策/生活提醒", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "国际热点/公共事件", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "观点评论/事件解读", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "法律安全/避坑提醒", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "正能量人物/社会故事", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "11-深度挖掘", "type": "多选", "id": "A26", "text": "什么样的【社会新闻/热点】内容会让您愿意评论、转发或提醒别人？【多选，最多选3项】", "logic": "A3选择11出示；选项顺序随机，其他固定；最多选3项", "purpose": "新闻热点传播触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 247, "options": [{"code": "1", "rawCode": "1", "text": "与自己或家人的生活有关", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "信息更新快，能补齐关键事实", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "讲清背景和来龙去脉", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "有可靠来源，不只是情绪煽动", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "评论区有不同观点，值得看看", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "有提醒价值，适合发给亲友", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "能表达自己的态度或立场", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "12-深度挖掘", "type": "多选", "id": "A27", "text": "在【情感关系】内容里，您更常停留观看哪些类型？【多选，最多选3项】", "logic": "A3选择12出示；选项顺序随机，其他固定；最多选3项", "purpose": "情感关系细分题材", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 256, "options": [{"code": "1", "rawCode": "1", "text": "情感故事/关系经历", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "婚恋/亲密关系", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "人际沟通/社交建议", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "心理疗愈/情绪陪伴", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "家庭矛盾/亲情关系", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "人生建议/成长感悟", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "价值观讨论/观点表达", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "12-深度挖掘", "type": "多选", "id": "A28", "text": "什么样的【情感关系】内容最容易让您停留、评论或私下分享？【多选，最多选3项】", "logic": "A3选择12出示；选项顺序随机，其他固定；最多选3项", "purpose": "情感内容吸引与分享触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 265, "options": [{"code": "1", "rawCode": "1", "text": "像在说自己的经历", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "给到具体沟通方法", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "情绪被理解，看完有被安慰的感觉", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "观点有启发，不只是鸡汤", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "适合私下发给某个朋友讨论", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "评论区有真实经历，可以参考别人怎么想", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "不审判、不站在高处教育人", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "98-深度挖掘", "type": "多选", "id": "A29", "text": "您选择的【其他内容】更接近以下哪类？【多选，最多选3项】", "logic": "A3选择98出示；选项顺序随机，其他固定；最多选3项", "purpose": "其他内容归类", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 274, "options": [{"code": "1", "rawCode": "1", "text": "专业垂类/小众兴趣", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "本地生活/城市信息", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "学习技能/考试培训", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "消费购物/种草避坑", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "创作者个人日常", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "社群/圈层内容", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "事件记录/生活见闻", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "98-深度挖掘", "type": "多选", "id": "A30", "text": "这类【其他内容】吸引您的核心点是什么？【多选，最多选3项】", "logic": "A3选择98出示；选项顺序随机，其他固定；最多选3项", "purpose": "其他内容吸引点", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 283, "options": [{"code": "1", "rawCode": "1", "text": "内容稀缺，平台上不常见", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "创作者可信，像真实经验", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "和我的身份、圈层或专业有关", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "能解决具体问题", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "提供情绪陪伴或新鲜感", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "适合收藏或转发给特定的人", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "比常见大类内容更符合我的真实兴趣", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "99-深度挖掘", "type": "多选", "id": "A31", "text": "即使没有特别固定的内容偏好，哪些情况会让您临时停下来观看？【多选，最多选3项】", "logic": "A3选择99出示；选项顺序随机，其他固定；最多选3项", "purpose": "无固定偏好人群停留触发", "note": "理解该内容大类下真正被观看的细分题材", "rowIndex": 292, "options": [{"code": "1", "rawCode": "1", "text": "封面/标题很抓人", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "好友或熟人互动过", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "正在发生的热点事件", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "系统连续推荐，看多了就停留", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "视频很短，几秒就能看完", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "评论区看起来热闹", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "刚好和当下需求或心情有关", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "视频号行为与内容", "section": "99-深度挖掘", "type": "多选", "id": "A32", "text": "这类随机停留的内容中，什么情况下您会进一步互动？【多选，最多选3项】", "logic": "A3选择99出示；选项顺序随机，其他固定；最多选3项", "purpose": "无固定偏好人群互动触发", "note": "识别让用户停留、关注或互动的内容要素", "rowIndex": 301, "options": [{"code": "1", "rawCode": "1", "text": "觉得有用，想收藏", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "想表达态度或观点", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "想发给某个具体的人", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "评论区有讨论空间", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "账号值得关注，以后可能还会看", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "触发情绪共鸣", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "基本不会互动，只是临时看看", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "游戏内容专项补充", "section": "过渡说明", "type": "说明", "id": "T-G", "text": "接下来请回想您在视频号中刷到游戏相关内容时的真实感受。这里的游戏内容包括游戏解说、测评、达人试玩、游戏梗、电竞赛事、高光/翻车、游戏角色或剧情相关内容等。", "logic": "建议放在原问卷主体内容行为题之后；作为独立专项补充模块使用", "purpose": "进入游戏内容专项诊断与测试", "note": "受访者可见；不改动原问卷主流程", "rowIndex": 3, "options": [], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "单选", "id": "G1", "text": "最近1个月，您在视频号刷到过游戏相关内容吗？【单选】", "logic": "所有有效样本出示", "purpose": "游戏内容曝光", "note": "用于区分看得到/看不到游戏内容的人群；后续可交叉S8主玩游戏类型、A1使用时长", "rowIndex": 4, "options": [{"code": "1", "rawCode": "1", "text": "经常刷到", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "偶尔刷到", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "很少刷到", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "几乎没刷到", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "没太注意/不确定", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "单选", "id": "G2", "text": "如果您在视频号刷到游戏相关内容，最常见的反应更接近哪一种？【单选】", "logic": "所有有效样本出示", "purpose": "刷到后的典型反应", "note": "区分直接划走、看但不互动、轻互动、公开/私下互动和关注作者", "rowIndex": 10, "options": [{"code": "1", "rawCode": "1", "text": "基本会直接划走", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "会看几秒，再决定要不要继续看", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "偶尔会看完，但基本不互动", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "会点大拇指赞/收藏", "logic": "", "purpose": "", "note": "大拇指赞不会被朋友看到，属于个人偏好"}, {"code": "5", "rawCode": "5", "text": "会点爱心赞、评论、或发给朋友", "logic": "", "purpose": "", "note": "爱心赞会被朋友看到，属于半公开社交"}, {"code": "6", "rawCode": "6", "text": "会关注相关作者", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "基本没刷到过，不好判断", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "单选", "id": "G3a", "text": "如果您不太愿意在视频号看或互动游戏内容，最主要原因更接近哪一项？【单选】", "logic": "所有有效样本出示；用于后续分支", "purpose": "游戏内容低互动主原因", "note": "G3a作为分支主判断：1/2/3=社交压力，4/5/6=供给质量，7/98=曝光/平台习惯或其他，8=无明显阻碍", "rowIndex": 18, "options": [{"code": "1", "rawCode": "1", "text": "熟人可能会看到，公开点赞/评论有点尴尬", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "2", "rawCode": "2", "text": "不想让别人觉得自己太沉迷游戏或太“游戏圈”", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "3", "rawCode": "3", "text": "游戏内容和我的微信关系圈没太多共同话题，不知道怎么评论/转发", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "4", "rawCode": "4", "text": "内容太硬核，不玩这个游戏就看不懂", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "5", "rawCode": "5", "text": "现在刷到的游戏内容不够有趣，纯录屏/操作集锦偏多", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "6", "rawCode": "6", "text": "内容太像广告或推广", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "7", "rawCode": "7", "text": "很少刷到游戏内容，或者我更习惯去其他平台看", "logic": "", "purpose": "曝光/平台习惯", "note": ""}, {"code": "8", "rawCode": "8", "text": "没有明显阻碍，看到感兴趣的游戏内容我会互动", "logic": "", "purpose": "无明显阻碍", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "其他原因", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "多选", "id": "G3b", "text": "除最主要原因外，是否还有其他原因？【多选，最多选2项】", "logic": "G3a不选8时出示；选项沿用G3a并排除已选项；最多选2项", "purpose": "游戏内容低互动补充原因", "note": "保留复合原因，但不决定分支路径；后续与G3a共同输出不互动原因地图", "rowIndex": 28, "options": [{"code": "1", "rawCode": "1", "text": "熟人可能会看到，公开点赞/评论有点尴尬", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "2", "rawCode": "2", "text": "不想让别人觉得自己太沉迷游戏或太“游戏圈”", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "3", "rawCode": "3", "text": "游戏内容和我的微信关系圈没太多共同话题，不知道怎么评论/转发", "logic": "", "purpose": "社交压力", "note": ""}, {"code": "4", "rawCode": "4", "text": "内容太硬核，不玩这个游戏就看不懂", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "5", "rawCode": "5", "text": "现在刷到的游戏内容不够有趣，纯录屏/操作集锦偏多", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "6", "rawCode": "6", "text": "内容太像广告或推广", "logic": "", "purpose": "供给质量", "note": ""}, {"code": "7", "rawCode": "7", "text": "很少刷到游戏内容，或者我更习惯去其他平台看", "logic": "", "purpose": "曝光/平台习惯", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：__________", "logic": "固定", "purpose": "其他原因", "note": ""}], "rows": [], "cols": [], "maxSelect": 2, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "矩阵单选", "id": "G4S", "text": "如果游戏内容变成下面这些形式，会不会让您更愿意在视频号点赞、评论或转发？【矩阵单选】", "logic": "G3a=1/2/3时出示", "purpose": "社交压力对应跨界测试", "note": "测试哪些表达能降低熟人社交场景下的公开互动顾虑", "rowIndex": 37, "options": [], "rows": [{"code": "1", "rawCode": "1", "text": "游戏 + 搞笑解压：像轻松段子、翻车互坑、反转笑点", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "游戏 + 朋友/熟人关系：开黑、情侣/室友/朋友一起玩的互动", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "游戏 + 生活场景：用游戏规则或玩家情绪解释职场、学习、社交等现实场景", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "游戏 + 知识：讲解游戏内的AI，金融，历史等专业知识", "logic": "", "purpose": "", "note": ""}], "cols": [{"code": "1", "rawCode": "1", "text": "会明显更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "会稍微更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "影响不大", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "还是不愿意互动", "logic": "", "purpose": "", "note": ""}], "maxSelect": null, "internal": false, "matrixRowLabel": "跨界表达形式", "matrixColLabel": "意愿提升程度"}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "矩阵单选", "id": "G4Q", "text": "如果游戏内容改成下面这些形式，会不会提升您在视频号停留或互动的意愿？【矩阵单选】", "logic": "G3a=4/5/6时出示", "purpose": "供给质量对应跨界测试", "note": "测试哪些表达能改善游戏内容本身的吸引力和可看性", "rowIndex": 48, "options": [], "rows": [{"code": "1", "rawCode": "1", "text": "游戏 + 真人反应：普通人/达人试玩、真实吐槽、上头或崩溃反应", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "游戏 + 剧情反转：用短剧、小故事、冲突反转来讲游戏", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "游戏 + 搞笑翻车/高光反差：离谱操作、队友互坑、爽感名场面", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "游戏 + 真实测评/避坑：值不值得玩、适合谁、哪里容易踩坑", "logic": "", "purpose": "", "note": ""}], "cols": [{"code": "1", "rawCode": "1", "text": "会明显更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "会稍微更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "影响不大", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "还是不愿意互动", "logic": "", "purpose": "", "note": ""}], "maxSelect": null, "internal": false, "matrixRowLabel": "跨界表达形式", "matrixColLabel": "意愿提升程度，同G4S"}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "矩阵单选", "id": "G4H", "text": "如果视频号推荐给您下面这些游戏相关内容，会不会让您更愿意在视频号停留或互动？【矩阵单选】", "logic": "G3a=7/98时出示", "purpose": "曝光/平台习惯对应测试", "note": "测试低曝光或跨平台习惯人群可能被哪些入口拉动", "rowIndex": 59, "options": [], "rows": [{"code": "1", "rawCode": "1", "text": "和我正在玩的游戏有关的实用内容", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "不玩这个游戏也能看懂的搞笑梗/热点梗", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "普通人或达人真实试玩、测评、吐槽", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "朋友关系、生活场景或现实挑战结合游戏", "logic": "", "purpose": "", "note": ""}], "cols": [{"code": "1", "rawCode": "1", "text": "会明显更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "会稍微更愿意互动", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "影响不大", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "还是不愿意互动", "logic": "", "purpose": "", "note": ""}], "maxSelect": null, "internal": false, "matrixRowLabel": "游戏相关内容形式", "matrixColLabel": "意愿提升程度，同G4S"}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "多选", "id": "G5", "text": "您觉得一条游视频号内的戏内容要让您愿意停留或互动，最重要的是哪些点？【多选，最多选3项】", "logic": "所有有效样本出示；选项顺序随机；最多选3项", "purpose": "有趣游戏内容的关键要素", "note": "输出有趣游戏内容要素地图；后续可与S8主玩游戏类型、A4公开/非公开行为交叉", "rowIndex": 70, "options": [{"code": "1", "rawCode": "1", "text": "不玩这个游戏也能看懂，门槛低", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "好笑、解压、有梗", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "有真实人物反应或真实吐槽", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "有冲突、反转或故事感", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "有朋友/队友/熟人关系代入", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "对正在玩的游戏有帮助，能避坑或提升体验", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "有高光、爽感或强反差", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "植入自然，不像生硬广告", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "熟人看到也不尴尬，适合公开互动", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": 3, "internal": false}, {"sheet": "游戏内容专项补充", "section": "游戏内容专项补充", "type": "多选", "id": "G6", "text": "如果在视频号内刷到您觉得有趣的游戏内容，您更可能怎么互动？【多选，最多选2项】", "logic": "所有有效样本出示；选项顺序随机；最多选2项", "purpose": "有趣内容下的互动方式", "note": "输出互动场景建议：轻互动、私发、群转发、公开推荐、关注作者", "rowIndex": 80, "options": [{"code": "1", "rawCode": "1", "text": "只看，不互动", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "点大拇指赞", "logic": "", "purpose": "", "note": "大拇指赞不会被朋友看到，属于个人偏好"}, {"code": "3", "rawCode": "3", "text": "收藏", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "评论", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "发给一起玩游戏的朋友", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "转发到群", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "关注作者", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "点爱心赞/分享给朋友圈", "logic": "", "purpose": "", "note": "爱心赞会被朋友看到，属于半公开社交"}], "rows": [], "cols": [], "maxSelect": 2, "internal": false}, {"sheet": "基本信息", "section": "基本信息", "type": "单选", "id": "Z1", "text": "请问您当前的主要职业属于以下哪一种？（单选）", "logic": "随机出示，最后一项固定", "purpose": "职业", "note": "", "rowIndex": 4, "options": [{"code": "1", "rawCode": "1", "text": "政府/事业单位工作人员", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "教师/医生/专业人士(如:律师/翻译/记者等)", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "公司老板", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "企业管理者(含:基层及中高层管理者)", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "普通白领职员（办公室工作人员）", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "服务业(如:司机/店服务员/美容美发等)", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "个体经营者/承包商", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "普通工人（工厂工人/体力劳动者等）", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "农林牧渔劳动者", "logic": "", "purpose": "", "note": ""}, {"code": "1__10", "rawCode": "1", "text": "KOC/KOL（主播/博主）", "logic": "", "purpose": "", "note": ""}, {"code": "11", "rawCode": "11", "text": "全职太太/丈夫", "logic": "", "purpose": "", "note": ""}, {"code": "12", "rawCode": "12", "text": "在校学生", "logic": "", "purpose": "", "note": ""}, {"code": "13", "rawCode": "13", "text": "退休人群", "logic": "", "purpose": "", "note": ""}, {"code": "14", "rawCode": "14", "text": "自由职业者（兼职/独立接单/灵活工作）", "logic": "", "purpose": "", "note": ""}, {"code": "98", "rawCode": "98", "text": "其他，请注明：______", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "基本信息", "section": "基本信息", "type": "单选", "id": "Z2", "text": "请问您的最高学历是？如果您在读，就选择目前在读的学历。（单选）", "logic": "", "purpose": "学历", "note": "", "rowIndex": 20, "options": [{"code": "1", "rawCode": "1", "text": "初中及以下", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "高中/中专/技校", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "大学专科", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "大学本科", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "硕士及以上", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "基本信息", "section": "基本信息", "type": "单选", "id": "Z3", "text": "请问您的个人年收入是？包括所有的工资、奖金、股票金融产品等在内，实际到手的可支配收入。如果是学生，可选择每月零花钱（单选）", "logic": "", "purpose": "个人年收入", "note": "", "rowIndex": 26, "options": [{"code": "1", "rawCode": "1", "text": "5万及以下", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "5~1万（含1万）", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "1~2万（含2万）", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "2~3万（含3万）", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "3~5万（含5万）", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "5~1万（含1万）", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "1~3万（含3万）", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "3~5万（含5万）", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "5万以上", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}, {"sheet": "基本信息", "section": "基本信息", "type": "单选", "id": "Z4", "text": "请问您的家庭年收入是？包括所有的工资、奖金、股票金融产品等在内，实际到手的可支配收入。（单选）", "logic": "只出示≥个人年收入题目所选的选项", "purpose": "家庭年收入", "note": "", "rowIndex": 36, "options": [{"code": "1", "rawCode": "1", "text": "5万及以下", "logic": "", "purpose": "", "note": ""}, {"code": "2", "rawCode": "2", "text": "5~1万（含1万）", "logic": "", "purpose": "", "note": ""}, {"code": "3", "rawCode": "3", "text": "1~2万（含2万）", "logic": "", "purpose": "", "note": ""}, {"code": "4", "rawCode": "4", "text": "2~3万（含3万）", "logic": "", "purpose": "", "note": ""}, {"code": "5", "rawCode": "5", "text": "3~5万（含5万）", "logic": "", "purpose": "", "note": ""}, {"code": "6", "rawCode": "6", "text": "5~1万（含1万）", "logic": "", "purpose": "", "note": ""}, {"code": "7", "rawCode": "7", "text": "1~3万（含3万）", "logic": "", "purpose": "", "note": ""}, {"code": "8", "rawCode": "8", "text": "3~5万（含5万）", "logic": "", "purpose": "", "note": ""}, {"code": "9", "rawCode": "9", "text": "5万以上", "logic": "", "purpose": "", "note": ""}], "rows": [], "cols": [], "maxSelect": null, "internal": false}];
+    const ANSWER_KEY = "vh_game_survey_demo_answers_v1";
 
-    const contentOptions = [
-      { value: "1", label: "游戏/电竞" },
-      { value: "2", label: "搞笑/解压" },
-      { value: "3", label: "短剧/影视娱乐" },
-      { value: "4", label: "颜值/才艺/音乐舞蹈" },
-      { value: "5", label: "美食/生活/旅游" },
-      { value: "6", label: "亲子/家庭/宠物" },
-      { value: "7", label: "健康/运动/养生" },
-      { value: "8", label: "财经/商业/职场" },
-      { value: "9", label: "科技/数码/AI" },
-      { value: "10", label: "知识/文化/历史" },
-      { value: "11", label: "社会新闻/热点" },
-      { value: "12", label: "情感关系" },
-      { value: "98", label: "其他，请注明：__________", other: true },
-      { value: "99", label: "没有特别固定偏好，但以上为相对更常看到的内容" }
-    ];
-
-    const reactionMeta = {
-      love: {
-        icon: "assets/love_like.jpg",
-        name: "爱心赞",
-        note: "偏公开表达，可能被朋友看到，更像把内容展示给熟人圈。"
-      },
-      thumb: {
-        icon: "assets/thumb_like.jpg",
-        name: "大拇指赞",
-        note: "偏个人偏好，不作为强公开社交表达，用来表示自己喜欢。"
-      }
-    };
-
-    const behaviorOptions = [
-      { value: "1", label: "只浏览，不互动", exclusive: true },
-      { value: "2", label: "关注相关账号" },
-      { value: "3", label: "点“大拇指赞”", icon: reactionMeta.thumb.icon, note: "个人偏好" },
-      { value: "4", label: "点“爱心赞”", icon: reactionMeta.love.icon, note: "公开表达" },
-      { value: "5", label: "评论" },
-      { value: "6", label: "转发给好友/群" },
-      { value: "7", label: "推荐/分享给朋友圈" }
-    ];
-
-    const gameContentOptions = [
-      { value: "1", label: "游戏攻略/技巧" },
-      { value: "2", label: "游戏赛事/直播" },
-      { value: "3", label: "游戏搞笑整活" },
-      { value: "4", label: "游戏剧情/世界观" },
-      { value: "5", label: "游戏角色/皮肤" },
-      { value: "6", label: "主播/达人试玩" },
-      { value: "7", label: "游戏更新/活动" },
-      { value: "8", label: "游戏广告/推广" },
-      { value: "98", label: "其他，请注明：__________", other: true },
-      { value: "99", label: "没有固定类型", exclusive: true }
-    ];
-
-    const incomeOptions = [
-      { value: "1", label: "5万及以下" },
-      { value: "2", label: "5~10万（含10万）" },
-      { value: "3", label: "10~20万（含20万）" },
-      { value: "4", label: "20~30万（含30万）" },
-      { value: "5", label: "30~50万（含50万）" },
-      { value: "6", label: "50~100万（含100万）" },
-      { value: "7", label: "100~300万（含300万）" },
-      { value: "8", label: "300~500万（含500万）" },
-      { value: "9", label: "500万以上" }
-    ];
-
-    const questions = {
-      S1: {
-        id: "S1", part: "甄别", type: "single",
-        title: "最近1个月，您是否使用过微信视频号？",
-        options: [
-          { value: "1", label: "使用过" },
-          { value: "2", label: "没有使用过", terminate: true }
-        ]
-      },
-      S2: {
-        id: "S2", part: "甄别", type: "multi",
-        title: "最近3个月，您玩过以下哪些游戏类型？",
-        help: "可多选。此题用于确认游戏玩家样本和后续分群。",
-        options: gameOptions
-      },
-      S3: {
-        id: "S3", part: "甄别", type: "single",
-        title: "最近3个月，您最常玩的是哪一个游戏类型？",
-        help: "仅显示上一题中选择过的游戏类型。如果上一题只选择一项，Demo会自动带入。",
-        dynamicOptions: () => getS3Options()
-      },
-      S4: {
-        id: "S4", part: "甄别", type: "single",
-        title: "您平时是否会在视频号中看到游戏相关内容？",
-        options: [
-          { value: "1", label: "经常看到" },
-          { value: "2", label: "偶尔看到" },
-          { value: "3", label: "几乎没看到" },
-          { value: "4", label: "不确定/没注意" }
-        ]
-      },
-      A1: {
-        id: "A1", part: "视频号行为", type: "single",
-        title: "最近1个月，您使用视频号的频率是？",
-        options: [
-          { value: "1", label: "几乎每天使用" },
-          { value: "2", label: "每周4-5天" },
-          { value: "3", label: "每周1-3天" },
-          { value: "4", label: "少于每周1天" }
-        ]
-      },
-      A2: {
-        id: "A2", part: "视频号行为", type: "single",
-        title: "最近1个月，您每天使用视频号的时长大致在哪个区间？",
-        options: [
-          { value: "1", label: "5分钟以内" },
-          { value: "2", label: "5-15分钟" },
-          { value: "3", label: "16-30分钟" },
-          { value: "4", label: "31-60分钟" },
-          { value: "5", label: "1小时以上" }
-        ]
-      },
-      A3: {
-        id: "A3", part: "视频号行为", type: "multi",
-        title: "最近1个月，您在视频号中做过以下哪些行为？",
-        help: "可多选。“以上都没有”与其他选项互斥。请注意区分“爱心赞”和“大拇指赞”。",
-        guide: "reaction",
-        options: [
-          { value: "1", label: "浏览视频" },
-          { value: "2", label: "关注账号" },
-          { value: "3", label: "点“爱心赞”", icon: reactionMeta.love.icon },
-          { value: "4", label: "点“大拇指赞”", icon: reactionMeta.thumb.icon },
-          { value: "5", label: "评论" },
-          { value: "6", label: "转发给好友/群" },
-          { value: "7", label: "推荐/分享给朋友圈" },
-          { value: "99", label: "以上都没有", exclusive: true }
-        ]
-      },
-      A4: {
-        id: "A4", part: "视频号行为", type: "single",
-        title: "最近1个月，您在视频号中点“大拇指赞”内容的频率是？",
-        options: [
-          { value: "1", label: "几乎每次看都会" },
-          { value: "2", label: "经常会" },
-          { value: "3", label: "偶尔会" },
-          { value: "4", label: "很少会" },
-          { value: "5", label: "几乎不会" }
-        ]
-      },
-      A5: {
-        id: "A5", part: "视频号行为", type: "single",
-        title: "最近1个月，您在视频号中转发或点“爱心赞”内容的频率是？",
-        options: [
-          { value: "1", label: "经常会" },
-          { value: "2", label: "偶尔会" },
-          { value: "3", label: "很少会" },
-          { value: "4", label: "几乎不会" }
-        ]
-      },
-      A6: {
-        id: "A6", part: "内容与行为", type: "multi",
-        title: "最近1个月，您在视频号中经常看到哪些类型的内容？",
-        help: "最多选择4项。先选内容范围，下一题会针对每一类内容询问您的互动方式。“没有特别固定偏好”不与其他内容互斥。",
-        max: 4,
-        options: contentOptions
-      },
-      A7: {
-        id: "A7", part: "内容与行为", type: "matrix",
-        title: "针对您经常看到的每一类内容，请选择您通常会进行的行为。",
-        help: "每一行是一类内容，可多选行为。“只浏览，不互动”与其他行为互斥。",
-        rows: () => getA7Rows(),
-        columns: behaviorOptions
-      },
-      A8: {
-        id: "A8", part: "内容与行为", type: "multi",
-        title: "最近1个月，您在视频号经常看到哪些游戏相关内容？",
-        help: "最多选择3项。如果前面选择几乎没看到或不确定/没注意游戏相关内容，此题会自动跳过。",
-        max: 3,
-        options: gameContentOptions
-      },
-      Z1: {
-        id: "Z1", part: "基本信息", type: "single",
-        title: "请问您的性别是？",
-        options: [
-          { value: "1", label: "男" },
-          { value: "2", label: "女" }
-        ]
-      },
-      Z2: {
-        id: "Z2", part: "基本信息", type: "number",
-        title: "请问您的实际年龄是多少呢？",
-        placeholder: "请输入实际年龄"
-      },
-      Z3: {
-        id: "Z3", part: "基本信息", type: "single",
-        title: "请再次确认您的年龄区间。",
-        options: [
-          { value: "1", label: "18岁以下" },
-          { value: "2", label: "18-25岁" },
-          { value: "3", label: "26-30岁" },
-          { value: "4", label: "31-35岁" },
-          { value: "5", label: "36-40岁" },
-          { value: "6", label: "41-45岁" },
-          { value: "7", label: "46-50岁" },
-          { value: "8", label: "51-55岁" },
-          { value: "9", label: "56-60岁" },
-          { value: "10", label: "60岁以上" }
-        ]
-      },
-      Z4: {
-        id: "Z4", part: "基本信息", type: "text",
-        title: "请问您现在居住的城市是哪一个？",
-        help: "正式问卷可调用腾讯问卷自带城市列表。Demo中先用文本输入模拟。",
-        placeholder: "例如：上海"
-      },
-      Z5: {
-        id: "Z5", part: "基本信息", type: "system",
-        title: "城市级别将根据所选城市由系统判定。",
-        help: "这是程序员题，不需要受访者填写。Demo中保留这一页，是为了提醒同事后续需要配置城市级别映射。"
-      },
-      Z6: {
-        id: "Z6", part: "基本信息", type: "single",
-        title: "请问您当前的主要职业属于以下哪一种？",
-        options: [
-          { value: "1", label: "政府/事业单位工作人员" },
-          { value: "2", label: "教师/医生/专业人士(如:律师/翻译/记者等)" },
-          { value: "3", label: "公司老板" },
-          { value: "4", label: "企业管理者(含:基层及中高层管理者)" },
-          { value: "5", label: "普通白领职员（办公室工作人员）" },
-          { value: "6", label: "服务业(如:司机/店服务员/美容美发等)" },
-          { value: "7", label: "个体经营者/承包商" },
-          { value: "8", label: "普通工人（工厂工人/体力劳动者等）" },
-          { value: "9", label: "农林牧渔劳动者" },
-          { value: "10", label: "KOC/KOL（主播/博主）" },
-          { value: "11", label: "全职太太/丈夫" },
-          { value: "12", label: "在校学生" },
-          { value: "13", label: "退休人群" },
-          { value: "14", label: "自由职业者（兼职/独立接单/灵活工作）" },
-          { value: "98", label: "其他，请注明：______", other: true }
-        ]
-      },
-      Z7: {
-        id: "Z7", part: "基本信息", type: "single",
-        title: "请问您的最高学历是？如果您在读，就选择目前在读的学历。",
-        options: [
-          { value: "1", label: "初中及以下" },
-          { value: "2", label: "高中/中专/技校" },
-          { value: "3", label: "大学专科" },
-          { value: "4", label: "大学本科" },
-          { value: "5", label: "硕士及以上" }
-        ]
-      },
-      Z8: {
-        id: "Z8", part: "基本信息", type: "single",
-        title: "请问您的个人年收入是？包括所有的工资、奖金、股票金融产品等在内，实际到手的可支配收入。如果是学生，可选择每月零花钱。",
-        options: incomeOptions
-      },
-      Z9: {
-        id: "Z9", part: "基本信息", type: "single",
-        title: "请问您的家庭年收入是？包括所有的工资、奖金、股票金融产品等在内，实际到手的可支配收入。",
-        help: "正式问卷中只出示不低于个人年收入的选项。Demo已按上一题选择过滤。",
-        dynamicOptions: () => incomeOptions.filter(opt => Number(opt.value) >= Number(answers.Z8?.value || 1))
-      }
-    };
-
-    const sectionSteps = {
-      intro: {
-        type: "section", part: "开始",
-        kicker: "问卷开场",
-        title: "视频号游戏玩家内容偏好与行为调研",
-        body: "我们想了解不同游戏玩家在视频号里平时会看到哪些内容，以及对这些内容会不会关注、点赞、评论或转发。本问卷只记录最近使用和内容选择，不判断对错，也不追问原因。请按最近1个月的真实情况回答。"
-      },
-      screenerIntro: {
-        type: "section", part: "甄别",
-        kicker: "第一部分",
-        title: "先确认是否符合本次调研范围",
-        body: "这一部分只用于确认近期是否使用视频号、是否玩游戏，以及后续用哪个主玩游戏做分群。我们不询问游戏动机，也不评价游戏强度。"
-      },
-      behaviorIntro: {
-        type: "section", part: "视频号行为",
-        kicker: "第二部分",
-        title: "接下来了解视频号使用和互动情况",
-        body: "这一部分关注您在视频号里的观看深度和互动频率。不同互动方式的公开程度不同，后面会用来理解内容兴趣是停留在浏览层面，还是会转化成公开表达。"
-      },
-      contentIntro: {
-        type: "section", part: "内容与行为",
-        kicker: "第三部分",
-        title: "进入核心问题：内容类型与互动行为",
-        body: "请先选择最近经常看到的内容类型，最多选4类。下一题会把这些内容变成矩阵行，让您分别选择通常会浏览、关注、点赞、评论或转发哪些内容。"
-      },
-      profileIntro: {
-        type: "section", part: "基本信息",
-        kicker: "最后一部分",
-        title: "补充基础背景信息",
-        body: "这些问题用于后续交叉分析，比如不同年龄、城市、职业或收入人群的视频号内容偏好是否不同。题目表述沿用基础题库。"
-      }
-    };
-
-    const baseFlow = [
-      "intro", "screenerIntro", "S1", "S2", "S3", "S4",
-      "behaviorIntro", "A1", "A2", "A3", "A4", "A5",
-      "contentIntro", "A6", "A7", "A8",
-      "profileIntro", "Z1", "Z2", "Z3", "Z4", "Z5", "Z6", "Z7", "Z8", "Z9",
-      "summary"
-    ];
-
-    const partOrder = ["开始", "甄别", "视频号行为", "内容与行为", "基本信息", "完成"];
-    let answers = {};
+    let answers = loadAnswers();
     let currentIndex = 0;
-    let termination = null;
+    let finished = false;
+    let terminated = false;
     let errorText = "";
 
-    function visibleFlow() {
-      const flow = [];
-      for (const key of baseFlow) {
-        if (key === "S3" && getS3Options().length <= 1) {
-          const only = getS3Options()[0];
-          if (only && !answers.S3) answers.S3 = { value: only.value, label: only.label, auto: true };
-          continue;
-        }
-        if (key === "A7" && getA7Rows().length === 0) continue;
-        if (key === "A8" && ["3", "4"].includes(answers.S4?.value)) continue;
-        flow.push(key);
+    const deepDiveMap = {
+      A5: "1", A6: "1",
+      A7: "2", A8: "2",
+      A9: "3", A10: "3",
+      A11: "4", A12: "4",
+      A13: "5", A14: "5",
+      A15: "6", A16: "6",
+      A17: "7", A18: "7",
+      A19: "8", A20: "8",
+      A21: "9", A22: "9",
+      A23: "10", A24: "10",
+      A25: "11", A26: "11",
+      A27: "12", A28: "12",
+      A29: "98", A30: "98",
+      A31: "99", A32: "99"
+    };
+
+    const sectionOrder = ["甄别", "视频号行为与内容", "游戏内容专项补充", "基本信息"];
+
+    function loadAnswers() {
+      try {
+        return JSON.parse(localStorage.getItem(ANSWER_KEY) || "{}");
+      } catch {
+        return {};
       }
-      return flow;
     }
 
-    function getStep(key) {
-      if (sectionSteps[key]) return sectionSteps[key];
-      if (key === "summary") return { type: "summary", part: "完成" };
-      return questions[key];
+    function saveAnswers() {
+      localStorage.setItem(ANSWER_KEY, JSON.stringify(answers));
     }
 
-    function getOptions(q) {
-      return q.dynamicOptions ? q.dynamicOptions() : q.options || [];
+    function questionById(id) {
+      return QUESTIONS.find(q => q.id === id);
     }
 
-    function getS3Options() {
-      const selected = answers.S2?.values || [];
-      return selected
-        .filter(item => item.value !== "99")
-        .map(item => ({ value: item.value, label: item.label }));
+    function selectedArray(id) {
+      const value = answers[id];
+      return Array.isArray(value) ? value : [];
     }
 
-    function getA7Rows() {
-      const selected = answers.A6?.values || [];
-      return selected
-        .filter(item => item.value !== "99")
-        .map(item => ({ value: item.value, label: item.label }));
+    function selectedValue(id) {
+      const value = answers[id];
+      return typeof value === "string" ? value : "";
     }
 
-    function optionLabel(option, questionId) {
-      const otherValue = answers[questionId]?.other?.[option.value];
-      if (option.other && otherValue) return option.label.replace(/[_＿]+/g, "").replace("请注明：", `请注明：${otherValue}`);
-      return option.label;
+    function optionText(question, code) {
+      if (!question) return code;
+      const option = getOptions(question).find(o => o.code === String(code));
+      return option ? option.text : String(code);
     }
 
-    function optionByValue(q, value) {
-      return getOptions(q).find(opt => opt.value === value);
+    function isAnswered(question) {
+      if (!question || question.type === "说明") return true;
+      const value = answers[question.id];
+      if (question.type === "填空") return Boolean(value && String(value).trim());
+      if (question.type === "单选") return Boolean(value && String(value).trim());
+      if (question.type === "多选") return Array.isArray(value) && value.length > 0;
+      if (question.type.startsWith("矩阵")) {
+        const rows = getMatrixRows(question);
+        if (!rows.length) return true;
+        const matrix = value || {};
+        return rows.every(row => {
+          const rowValue = matrix[row.code];
+          return question.type === "矩阵多选"
+            ? Array.isArray(rowValue) && rowValue.length > 0
+            : Boolean(rowValue);
+        });
+      }
+      return true;
     }
 
-    function updateProgress(flow, stepKey) {
-      const idx = Math.max(0, flow.indexOf(stepKey));
-      const pct = flow.length <= 1 ? 0 : Math.round((idx / (flow.length - 1)) * 100);
-      document.getElementById("progressPct").textContent = `${pct}%`;
-      document.getElementById("progressFill").style.width = `${pct}%`;
-      document.getElementById("mobileCount").textContent = `${pct}%`;
-      document.getElementById("mobileProgress").style.width = `${pct}%`;
-      const part = getStep(stepKey).part || "问卷";
-      document.getElementById("mobilePart").textContent = part;
-      renderPartList(part);
+    function hasTerminateAnswer() {
+      return QUESTIONS.some(question => {
+        const value = answers[question.id];
+        if (!value) return false;
+        if (question.type === "单选") {
+          const option = question.options.find(o => o.code === value);
+          return option && option.logic.includes("结束访问");
+        }
+        if (question.type === "多选" && Array.isArray(value)) {
+          return question.options.some(o => value.includes(o.code) && o.logic.includes("结束访问"));
+        }
+        return false;
+      });
     }
 
-    function renderPartList(activePart) {
-      const wrap = document.getElementById("partList");
-      wrap.innerHTML = partOrder.map(part => `
-        <div class="partItem ${part === activePart ? "active" : ""}">
-          <span class="partDot"></span><span>${part}</span>
-        </div>
-      `).join("");
+    function shouldShow(question) {
+      if (!question || question.internal) return false;
+      if (question.id === "S8") {
+        return selectedArray("S7").length > 0 && !hasTerminateAnswer();
+      }
+      if (question.id === "A4") {
+        return selectedArray("A3").length > 0;
+      }
+      if (deepDiveMap[question.id]) {
+        return selectedArray("A3").includes(deepDiveMap[question.id]);
+      }
+      if (question.id === "G3b") {
+        return Boolean(selectedValue("G3a")) && selectedValue("G3a") !== "8";
+      }
+      if (question.id === "G4S") {
+        return ["1", "2", "3"].includes(selectedValue("G3a"));
+      }
+      if (question.id === "G4Q") {
+        return ["4", "5", "6"].includes(selectedValue("G3a"));
+      }
+      if (question.id === "G4H") {
+        return ["7", "98"].includes(selectedValue("G3a"));
+      }
+      return true;
+    }
+
+    function visibleQuestions() {
+      if (hasTerminateAnswer()) {
+        const all = QUESTIONS.filter(shouldShow);
+        const stopIndex = all.findIndex(q => isAnswered(q) && q.type !== "说明" && isCurrentStop(q));
+        return stopIndex >= 0 ? all.slice(0, stopIndex + 1) : all;
+      }
+      return QUESTIONS.filter(shouldShow);
+    }
+
+    function isCurrentStop(question) {
+      const value = answers[question.id];
+      if (question.type === "单选") {
+        const option = question.options.find(o => o.code === value);
+        return option && option.logic.includes("结束访问");
+      }
+      if (question.type === "多选" && Array.isArray(value)) {
+        return question.options.some(o => value.includes(o.code) && o.logic.includes("结束访问"));
+      }
+      return false;
+    }
+
+    function getOptions(question) {
+      if (question.id === "S8") {
+        const s7 = questionById("S7");
+        const selected = selectedArray("S7");
+        return (s7 ? s7.options : []).filter(o => selected.includes(o.code));
+      }
+      if (question.id === "G3b") {
+        const main = selectedValue("G3a");
+        return question.options.filter(o => o.code !== main);
+      }
+      if (question.id === "Z4") {
+        const selectedIncome = parseInt(selectedValue("Z3"), 10);
+        if (!Number.isFinite(selectedIncome)) return question.options;
+        return question.options.filter(o => {
+          const code = parseInt(o.code, 10);
+          return Number.isFinite(code) ? code >= selectedIncome : true;
+        });
+      }
+      return question.options || [];
+    }
+
+    function getMatrixRows(question) {
+      if (question.id === "A4") {
+        const chosen = selectedArray("A3");
+        return question.rows.filter(row => chosen.includes(row.code));
+      }
+      return question.rows || [];
+    }
+
+    function getMatrixCols(question) {
+      return question.cols || [];
+    }
+
+    function isExclusiveOption(option) {
+      const text = option.text || "";
+      const logic = option.logic || "";
+      return option.code === "99" || logic.includes("互斥") || text.includes("以上都没有") || text.includes("没有特别固定");
+    }
+
+    function setSingle(id, code) {
+      answers[id] = code;
+      if (id === "G3a") {
+        delete answers.G3b;
+        delete answers.G4S;
+        delete answers.G4Q;
+        delete answers.G4H;
+      }
+      if (id === "Z3") {
+        delete answers.Z4;
+      }
+      saveAnswers();
+      render();
+    }
+
+    function toggleMulti(question, code) {
+      const options = getOptions(question);
+      const option = options.find(o => o.code === code);
+      const current = selectedArray(question.id);
+      const exists = current.includes(code);
+      let next;
+      if (exists) {
+        next = current.filter(v => v !== code);
+      } else if (option && isExclusiveOption(option)) {
+        next = [code];
+      } else {
+        next = current.filter(v => {
+          const currentOption = options.find(o => o.code === v);
+          return !(currentOption && isExclusiveOption(currentOption));
+        });
+        if (question.maxSelect && next.length >= question.maxSelect) {
+          errorText = `本题最多选择 ${question.maxSelect} 项`;
+          render();
+          return;
+        }
+        next.push(code);
+      }
+      answers[question.id] = next;
+      if (question.id === "A3") {
+        Object.keys(deepDiveMap).forEach(id => delete answers[id]);
+        delete answers.A4;
+      }
+      if (question.id === "S7") {
+        delete answers.S8;
+      }
+      errorText = "";
+      saveAnswers();
+      render();
+    }
+
+    function setText(id, value) {
+      answers[id] = value;
+      saveAnswers();
+    }
+
+    function setMatrix(question, rowCode, colCode, checked) {
+      const matrix = answers[question.id] || {};
+      if (question.type === "矩阵多选") {
+        const rowValue = Array.isArray(matrix[rowCode]) ? matrix[rowCode] : [];
+        matrix[rowCode] = checked
+          ? Array.from(new Set([...rowValue, colCode]))
+          : rowValue.filter(v => v !== colCode);
+      } else {
+        matrix[rowCode] = colCode;
+      }
+      answers[question.id] = matrix;
+      saveAnswers();
+      render();
+    }
+
+    function validate(question) {
+      if (!question || question.type === "说明") return "";
+      if (question.type === "单选" && getOptions(question).length === 0) {
+        return selectedValue(question.id).trim() ? "" : "请填写本题。";
+      }
+      if (!isAnswered(question)) {
+        if (question.type.startsWith("矩阵")) return "请完成矩阵中每一行的选择。";
+        return "请完成本题后继续。";
+      }
+      return "";
+    }
+
+    function next() {
+      const visible = visibleQuestions();
+      const question = visible[currentIndex];
+      const validation = validate(question);
+      if (validation) {
+        errorText = validation;
+        render();
+        return;
+      }
+      errorText = "";
+      if (isCurrentStop(question)) {
+        terminated = true;
+        finished = false;
+        render();
+        return;
+      }
+      if (currentIndex >= visible.length - 1) {
+        finished = true;
+        render();
+        return;
+      }
+      currentIndex += 1;
+      clampIndex();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function prev() {
+      if (finished || terminated) {
+        finished = false;
+        terminated = false;
+        clampIndex();
+        render();
+        return;
+      }
+      currentIndex = Math.max(0, currentIndex - 1);
+      errorText = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function clampIndex() {
+      const visible = visibleQuestions();
+      if (currentIndex >= visible.length) currentIndex = Math.max(0, visible.length - 1);
+      if (currentIndex < 0) currentIndex = 0;
+    }
+
+    function reset() {
+      answers = {};
+      currentIndex = 0;
+      finished = false;
+      terminated = false;
+      errorText = "";
+      localStorage.removeItem(ANSWER_KEY);
+      render();
     }
 
     function render() {
-      const flow = visibleFlow();
-      if (currentIndex >= flow.length) currentIndex = flow.length - 1;
-      const key = flow[currentIndex];
-      const step = getStep(key);
-      updateProgress(flow, key);
-      if (termination) {
-        renderTerminate();
+      clampIndex();
+      if (terminated) {
+        renderEnd("根据问卷逻辑，该路径结束访问。");
+        renderRail();
         return;
       }
-      if (step.type === "section") renderSection(step);
-      else if (step.type === "summary") renderSummary();
-      else renderQuestion(step);
+      if (finished) {
+        renderCompletion();
+        renderRail();
+        return;
+      }
+      const visible = visibleQuestions();
+      const question = visible[currentIndex];
+      renderQuestion(question, visible);
+      renderRail();
     }
 
-    function renderSection(step) {
-      document.getElementById("screen").innerHTML = `
-        <div class="kicker">${step.kicker}</div>
-        <h1>${step.title}</h1>
-        <p class="lead">${step.body}</p>
-        <div class="actions">
-          <button class="btn" ${currentIndex === 0 ? "disabled" : ""} onclick="goBack()">上一步</button>
-          <div class="buttonGroup">
-            <button class="btn primary" onclick="goNext()">继续</button>
+    function renderQuestion(question, visible) {
+      const panel = document.getElementById("panel");
+      const answerable = visible.filter(q => q.type !== "说明").length;
+      const answered = visible.filter(q => q.type !== "说明" && isAnswered(q)).length;
+      const progress = answerable ? Math.round((answered / answerable) * 100) : 0;
+      document.getElementById("progress").style.width = `${progress}%`;
+      document.getElementById("counter").textContent = `${currentIndex + 1} / ${visible.length}`;
+
+      panel.innerHTML = `
+        <div class="question-head">
+          <div class="tags">
+            <span class="tag">${escapeHtml(question.sheet)}</span>
+            <span class="tag">${escapeHtml(question.section || "说明")}</span>
+            <span class="tag">${escapeHtml(question.id)}</span>
+          </div>
+          <h2 class="question-title">${escapeHtml(question.text)}</h2>
+          ${question.logic ? `<div class="logic-note">${escapeHtml(question.logic)}</div>` : ""}
+        </div>
+        <div class="body">
+          ${renderBody(question)}
+          <div class="error">${escapeHtml(errorText)}</div>
+          <div class="actions">
+            <button class="button ghost" type="button" onclick="prev()" ${currentIndex === 0 ? "disabled" : ""}>上一步</button>
+            <button class="button primary" type="button" onclick="next()">${currentIndex >= visible.length - 1 ? "完成" : "下一步"}</button>
           </div>
         </div>
       `;
     }
 
-    function renderQuestion(q) {
-      let body = "";
-      if (q.type === "single") body = renderSingle(q);
-      if (q.type === "multi") body = renderMulti(q);
-      if (q.type === "text" || q.type === "number") body = renderText(q);
-      if (q.type === "system") body = renderSystem(q);
-      if (q.type === "matrix") body = renderMatrix(q);
-
-      document.getElementById("screen").innerHTML = `
-        <div class="questionHead">
-          <div>
-            <div class="kicker">${q.part}</div>
-            <h2>${q.title}</h2>
-            ${q.help ? `<div class="help">${q.help}</div>` : ""}
-          </div>
-          <div class="questionId">${q.id}</div>
-        </div>
-        ${q.guide === "reaction" ? renderReactionGuide() : ""}
-        ${body}
-        <div class="error">${errorText || ""}</div>
-        <div class="actions">
-          <button class="btn" onclick="goBack()">上一步</button>
-          <div class="buttonGroup">
-            <button class="btn primary" onclick="goNext()">下一题</button>
-          </div>
-        </div>
-      `;
+    function renderBody(question) {
+      if (question.type === "说明") {
+        return `<div class="logic-note">${escapeHtml(question.note || question.purpose || " ")}</div>`;
+      }
+      if (question.type === "填空" || (question.type === "单选" && getOptions(question).length === 0)) {
+        const value = answers[question.id] || "";
+        return `<input class="text-input" value="${escapeAttr(value)}" oninput="setText('${escapeAttr(question.id)}', this.value)" placeholder="请填写" />`;
+      }
+      if (question.type === "单选") return renderSingle(question);
+      if (question.type === "多选") return renderMulti(question);
+      if (question.type.startsWith("矩阵")) return renderMatrix(question);
+      return "";
     }
 
-    function renderReactionGuide() {
-      return `<div class="reactionGuide" aria-label="爱心赞和大拇指赞说明">
-        <div class="reactionCard">
-          <img class="reactionIcon" src="${reactionMeta.love.icon}" alt="爱心赞图标">
-          <div>
-            <div class="reactionName">点“爱心赞”</div>
-            <div class="reactionNote">${reactionMeta.love.note}</div>
-          </div>
-        </div>
-        <div class="reactionCard">
-          <img class="reactionIcon" src="${reactionMeta.thumb.icon}" alt="大拇指赞图标">
-          <div>
-            <div class="reactionName">点“大拇指赞”</div>
-            <div class="reactionNote">${reactionMeta.thumb.note}</div>
-          </div>
-        </div>
-      </div>`;
+    function renderSingle(question) {
+      const value = selectedValue(question.id);
+      return `<div class="options">${getOptions(question).map(option => `
+        <label class="option ${value === option.code ? "selected" : ""}">
+          <input type="radio" name="${escapeAttr(question.id)}" ${value === option.code ? "checked" : ""} onchange="setSingle('${escapeAttr(question.id)}', '${escapeAttr(option.code)}')" />
+          <span class="option-text">${escapeHtml(option.text)}</span>
+        </label>
+      `).join("")}</div>`;
     }
 
-    function renderOptionLabel(opt) {
-      if (!opt.icon) return opt.label;
-      return `<span class="optionLabel"><img class="optionIcon" src="${opt.icon}" alt="" aria-hidden="true"><span>${opt.label}</span></span>`;
+    function renderMulti(question) {
+      const values = selectedArray(question.id);
+      const maxed = question.maxSelect && values.length >= question.maxSelect;
+      return `<div class="options">${getOptions(question).map(option => {
+        const checked = values.includes(option.code);
+        const disabled = !checked && maxed && !(isExclusiveOption(option));
+        return `
+          <label class="option ${checked ? "selected" : ""} ${disabled ? "disabled" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} onchange="toggleMulti(questionById('${escapeAttr(question.id)}'), '${escapeAttr(option.code)}')" />
+            <span class="option-text">${escapeHtml(option.text)}</span>
+          </label>`;
+      }).join("")}</div>`;
     }
 
-    function renderMatrixColumnLabel(col) {
-      if (!col.icon) return col.label;
-      return `<span class="matrixHead"><img class="matrixIcon" src="${col.icon}" alt="" aria-hidden="true"><span>${col.label}</span><span class="matrixNote">${col.note}</span></span>`;
-    }
-
-    function renderSingle(q) {
-      const current = answers[q.id]?.value;
-      const options = getOptions(q);
-      return `<div class="options single">
-        ${options.map(opt => {
-          const selected = current === opt.value;
-          const other = opt.other && selected ? `<input class="otherInput" value="${escapeAttr(answers[q.id]?.other?.[opt.value] || "")}" placeholder="请注明" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" oninput="setOther('${q.id}', '${opt.value}', this.value)">` : "";
-          return `<div class="option ${selected ? "selected" : ""} single" role="button" tabindex="0" onclick="setSingle('${q.id}', '${opt.value}')" onkeydown="optionKey(event, 'single', '${q.id}', '${opt.value}')">
-            <span class="controlShape" aria-hidden="true"></span>
-            <span>${renderOptionLabel(opt)}</span>
-            ${other}
-          </div>`;
-        }).join("")}
-      </div>`;
-    }
-
-    function renderMulti(q) {
-      const selectedValues = new Set((answers[q.id]?.values || []).map(item => item.value));
-      const selectedCount = [...selectedValues].filter(value => value !== "99").length;
-      const maxText = q.max ? `<div class="notice">最多选择${q.max}项。当前已选择${selectedCount}项。</div>` : "";
-      return `<div class="options multi">
-        ${getOptions(q).map(opt => {
-          const selected = selectedValues.has(opt.value);
-          const other = opt.other && selected ? `<input class="otherInput" value="${escapeAttr(answers[q.id]?.other?.[opt.value] || "")}" placeholder="请注明" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" oninput="setOther('${q.id}', '${opt.value}', this.value)">` : "";
-          return `<div class="option ${selected ? "selected" : ""} multi" role="button" tabindex="0" onclick="toggleMulti('${q.id}', '${opt.value}')" onkeydown="optionKey(event, 'multi', '${q.id}', '${opt.value}')">
-            <span class="controlShape" aria-hidden="true"></span>
-            <span>${renderOptionLabel(opt)}</span>
-            ${other}
-          </div>`;
-        }).join("")}
-        ${maxText}
-      </div>`;
-    }
-
-    function renderText(q) {
-      const val = answers[q.id]?.value || "";
-      const type = q.type === "number" ? "number" : "text";
-      return `<input class="textInput" type="${type}" value="${escapeAttr(val)}" placeholder="${q.placeholder || ""}" oninput="setText('${q.id}', this.value)">`;
-    }
-
-    function renderSystem(q) {
-      return `<div class="notice">${q.help}</div>`;
-    }
-
-    function renderMatrix(q) {
-      const rows = q.rows();
-      const columns = q.columns;
-      if (!rows.length) return `<div class="notice">上一题没有可生成矩阵的内容类型，此题自动跳过。</div>`;
-      const matrix = answers[q.id] || {};
+    function renderMatrix(question) {
+      const rows = getMatrixRows(question);
+      const cols = getMatrixCols(question);
+      if (!rows.length) {
+        return `<div class="logic-note">当前路径下本题没有需要展示的行。</div>`;
+      }
+      const matrix = answers[question.id] || {};
       return `
-        <div class="matrixWrap">
-          <table class="matrix">
+        <div class="matrix">
+          <table>
             <thead>
               <tr>
-                <th>内容类型</th>
-                ${columns.map(col => `<th>${renderMatrixColumnLabel(col)}</th>`).join("")}
+                <th>${escapeHtml(question.matrixRowLabel || "项目")}</th>
+                ${cols.map(col => `<th>${escapeHtml(col.text)}</th>`).join("")}
               </tr>
             </thead>
             <tbody>
               ${rows.map(row => `
                 <tr>
-                  <td>${row.label}</td>
-                  ${columns.map(col => {
-                    const selected = (matrix[row.value] || []).includes(col.value);
-                    return `<td><button class="matrixToggle ${selected ? "selected" : ""}" aria-label="${row.label} ${col.label}" onclick="toggleMatrix('${q.id}', '${row.value}', '${col.value}')"></button></td>`;
+                  <td>${escapeHtml(row.text)}</td>
+                  ${cols.map(col => {
+                    const current = matrix[row.code];
+                    const checked = question.type === "矩阵多选"
+                      ? Array.isArray(current) && current.includes(col.code)
+                      : current === col.code;
+                    const inputType = question.type === "矩阵多选" ? "checkbox" : "radio";
+                    return `<td><input type="${inputType}" name="${escapeAttr(question.id + '_' + row.code)}" ${checked ? "checked" : ""} onchange="setMatrix(questionById('${escapeAttr(question.id)}'), '${escapeAttr(row.code)}', '${escapeAttr(col.code)}', this.checked)" /></td>`;
                   }).join("")}
                 </tr>
               `).join("")}
             </tbody>
           </table>
         </div>
-        <div class="matrixCards">
-          ${rows.map(row => `
-            <div class="matrixCard">
-              <div class="matrixTitle">${row.label}</div>
-              <div class="smallOptions">
-                ${columns.map(col => {
-                  const selected = (matrix[row.value] || []).includes(col.value);
-                  return `<button class="smallToggle ${selected ? "selected" : ""}" onclick="toggleMatrix('${q.id}', '${row.value}', '${col.value}')">${col.icon ? `<img class="smallIcon" src="${col.icon}" alt="" aria-hidden="true">` : ""}<span>${col.label}</span></button>`;
-                }).join("")}
-              </div>
+      `;
+    }
+
+    function renderRail() {
+      const visible = visibleQuestions();
+      const answerable = visible.filter(q => q.type !== "说明");
+      document.getElementById("answeredCount").textContent = answerable.filter(isAnswered).length;
+      document.getElementById("visibleCount").textContent = answerable.length;
+
+      const current = visible[currentIndex];
+      const sectionList = document.getElementById("sectionList");
+      sectionList.innerHTML = sectionOrder.map(section => {
+        const sectionQuestions = visible.filter(q => q.sheet === section);
+        const done = sectionQuestions.filter(q => q.type !== "说明" && isAnswered(q)).length;
+        const total = sectionQuestions.filter(q => q.type !== "说明").length;
+        if (!sectionQuestions.length) return "";
+        return `<li class="${current && current.sheet === section ? "active" : ""}">${escapeHtml(section)} · ${done}/${total}</li>`;
+      }).join("");
+    }
+
+    function renderEnd(message) {
+      document.getElementById("progress").style.width = "100%";
+      document.getElementById("counter").textContent = "结束";
+      document.getElementById("panel").innerHTML = `
+        <div class="question-head">
+          <div class="tags"><span class="tag">结束访问</span></div>
+          <h2 class="question-title">${escapeHtml(message)}</h2>
+        </div>
+        <div class="body">
+          <div class="actions">
+            <button class="button ghost" type="button" onclick="prev()">返回修改</button>
+            <button class="button primary" type="button" onclick="reset()">重新开始</button>
+          </div>
+        </div>`;
+    }
+
+    function renderCompletion() {
+      const visible = visibleQuestions();
+      document.getElementById("progress").style.width = "100%";
+      document.getElementById("counter").textContent = "完成";
+      document.getElementById("panel").innerHTML = `
+        <div class="question-head">
+          <div class="tags"><span class="tag">完成</span></div>
+          <h2 class="question-title">问卷路径已完成</h2>
+          <div class="logic-note">以下为当前路径已记录答案。</div>
+        </div>
+        <div class="body completion">
+          <div class="summary">${visible.filter(q => q.type !== "说明" && answers[q.id]).map(q => `
+            <div class="summary-item">
+              <strong>${escapeHtml(q.id)} · ${escapeHtml(q.text)}</strong>
+              <span>${escapeHtml(formatAnswer(q))}</span>
             </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function renderTerminate() {
-      document.getElementById("screen").innerHTML = `
-        <div class="kicker">结束访问</div>
-        <h1>感谢参与，本次 Demo 已按问卷逻辑结束</h1>
-        <p class="lead">触发原因：${termination}</p>
-        <div class="terminate">正式投放时，这里通常会进入感谢页或样本剔除页。Demo 保留此提示，方便同事确认跳题条件是否合理。</div>
-        <div class="actions">
-          <button class="btn" onclick="restart()">重新开始</button>
-          <div class="buttonGroup">
-            <button class="btn primary" onclick="termination=null; jumpToSummary()">查看已答摘要</button>
+          `).join("")}</div>
+          <div class="actions">
+            <button class="button ghost" type="button" onclick="prev()">返回修改</button>
+            <button class="button primary" type="button" onclick="reset()">重新开始</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
-    function renderSummary() {
-      const summary = Object.keys(questions)
-        .filter(id => answers[id])
-        .map(id => renderAnswerSummary(questions[id], answers[id]))
-        .join("");
-      document.getElementById("screen").innerHTML = `
-        <div class="kicker">完成</div>
-        <h1>已完成本次测试问卷</h1>
-        <p class="lead">下面是本次 Demo 的答题摘要，便于和同事一起检查逻辑、题目措辞和选项长度。</p>
-        <div class="summary">${summary || "<div class='notice'>暂无作答记录。</div>"}</div>
-        <div class="actions">
-          <button class="btn" onclick="goBack()">上一步</button>
-          <div class="buttonGroup">
-            <button class="btn" onclick="downloadJson()">下载答案 JSON</button>
-            <button class="btn warn" onclick="restart()">重新开始</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAnswerSummary(q, a) {
-      let answer = "";
-      if (q.type === "single") answer = a.label || "";
-      if (q.type === "multi") answer = (a.values || []).map(item => item.label).join("；");
-      if (q.type === "text" || q.type === "number") answer = a.value || "";
-      if (q.type === "system") answer = "系统变量，不需受访者填写";
-      if (q.type === "matrix") {
-        const rows = getA7Rows();
-        answer = rows.map(row => {
-          const selected = (a[row.value] || []).map(value => behaviorOptions.find(col => col.value === value)?.label).filter(Boolean);
-          return `${row.label}：${selected.join("、") || "未选择"}`;
-        }).join("\\n");
+    function formatAnswer(question) {
+      const value = answers[question.id];
+      if (question.type === "填空" || (question.type === "单选" && getOptions(question).length === 0)) return String(value || "");
+      if (question.type === "单选") return optionText(question, value);
+      if (question.type === "多选") return (value || []).map(code => optionText(question, code)).join("；");
+      if (question.type.startsWith("矩阵")) {
+        const cols = getMatrixCols(question);
+        const matrix = value || {};
+        return getMatrixRows(question).map(row => {
+          const rowValue = matrix[row.code];
+          const colText = Array.isArray(rowValue)
+            ? rowValue.map(code => (cols.find(c => c.code === code) || { text: code }).text).join("、")
+            : (cols.find(c => c.code === rowValue) || { text: rowValue || "" }).text;
+          return `${row.text}：${colText}`;
+        }).join("\n");
       }
-      if (a.auto) answer += "（自动带入）";
-      return `<div class="summaryItem">
-        <div class="summaryQ">${q.id} · ${q.title}</div>
-        <div class="summaryA">${answer}</div>
-      </div>`;
+      return "";
     }
 
-    function setSingle(id, value) {
-      const q = questions[id];
-      const opt = optionByValue(q, value);
-      const previousOther = answers[id]?.other || {};
-      answers[id] = { value, label: optionLabel(opt, id), other: previousOther };
-      errorText = "";
-      if (id === "Z8") delete answers.Z9;
-      render();
-    }
-
-    function toggleMulti(id, value) {
-      const q = questions[id];
-      const opt = optionByValue(q, value);
-      const current = answers[id]?.values ? [...answers[id].values] : [];
-      const exists = current.some(item => item.value === value);
-      let next = [];
-      if (exists) {
-        next = current.filter(item => item.value !== value);
-      } else if (opt.exclusive) {
-        next = [{ value, label: optionLabel(opt, id) }];
-      } else {
-        next = current.filter(item => !optionByValue(q, item.value)?.exclusive);
-        const maxCount = next.filter(item => item.value !== "99").length + (value === "99" ? 0 : 1);
-        if (q.max && maxCount > q.max) {
-          errorText = `这题最多选择${q.max}项。`;
-          render();
-          return;
-        }
-        next.push({ value, label: optionLabel(opt, id) });
-      }
-      answers[id] = { values: next, other: answers[id]?.other || {} };
-      if (id === "S2") delete answers.S3;
-      if (id === "A6") delete answers.A7;
-      errorText = "";
-      render();
-    }
-
-    function setText(id, value) {
-      answers[id] = { value };
-      errorText = "";
-    }
-
-    function setOther(id, value, text) {
-      if (!answers[id]) answers[id] = {};
-      if (!answers[id].other) answers[id].other = {};
-      answers[id].other[value] = text;
-      const q = questions[id];
-      if (q.type === "multi" && answers[id].values) {
-        answers[id].values = answers[id].values.map(item => {
-          if (item.value === value) {
-            const opt = optionByValue(q, value);
-            return { value, label: opt.label.replace(/[_＿]+/g, text || "__________") };
-          }
-          return item;
-        });
-      }
-      if (q.type === "single" && answers[id].value === value) {
-        const opt = optionByValue(q, value);
-        answers[id].label = opt.label.replace(/[_＿]+/g, text || "__________");
-      }
-    }
-
-    function toggleMatrix(id, rowValue, colValue) {
-      const col = behaviorOptions.find(item => item.value === colValue);
-      if (!answers[id]) answers[id] = {};
-      const current = answers[id][rowValue] || [];
-      let next;
-      if (current.includes(colValue)) {
-        next = current.filter(value => value !== colValue);
-      } else if (col.exclusive) {
-        next = [colValue];
-      } else {
-        next = current.filter(value => !behaviorOptions.find(item => item.value === value)?.exclusive);
-        next.push(colValue);
-      }
-      answers[id][rowValue] = next;
-      errorText = "";
-      render();
-    }
-
-    function optionKey(event, mode, id, value) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      if (mode === "single") setSingle(id, value);
-      if (mode === "multi") toggleMulti(id, value);
-    }
-
-    function validateStep(step) {
-      if (step.type === "section" || step.type === "summary" || step.type === "system") return true;
-      const a = answers[step.id];
-      if (step.type === "single") {
-        if (!a?.value) return showError("请选择一个选项。");
-        const opt = optionByValue(step, a.value);
-        if (opt?.other && !a.other?.[opt.value]?.trim()) return showError("请填写“其他”的具体内容。");
-        if (opt?.terminate) {
-          termination = opt.label;
-          return true;
-        }
-      }
-      if (step.type === "multi") {
-        if (!a?.values?.length) return showError("请至少选择一项。");
-        const other = a.values.find(item => optionByValue(step, item.value)?.other);
-        if (other && !a.other?.[other.value]?.trim()) return showError("请填写“其他”的具体内容。");
-        const terminating = a.values.find(item => optionByValue(step, item.value)?.terminate);
-        if (terminating) {
-          termination = terminating.label;
-          return true;
-        }
-      }
-      if (step.type === "text") {
-        if (!a?.value?.trim()) return showError("请填写答案。");
-      }
-      if (step.type === "number") {
-        const num = Number(a?.value);
-        if (!Number.isFinite(num) || num <= 0) return showError("请输入有效数字。");
-      }
-      if (step.type === "matrix") {
-        const rows = step.rows();
-        const missing = rows.find(row => !(a?.[row.value] || []).length);
-        if (missing) return showError(`请为“${missing.label}”选择至少一种行为。`);
-      }
-      errorText = "";
-      return true;
-    }
-
-    function showError(message) {
-      errorText = message;
-      render();
-      return false;
-    }
-
-    function goNext() {
-      const flow = visibleFlow();
-      const step = getStep(flow[currentIndex]);
-      if (!validateStep(step)) return;
-      if (termination) {
-        render();
-        return;
-      }
-      currentIndex = Math.min(currentIndex + 1, visibleFlow().length - 1);
-      errorText = "";
-      render();
-    }
-
-    function goBack() {
-      termination = null;
-      currentIndex = Math.max(currentIndex - 1, 0);
-      errorText = "";
-      render();
-    }
-
-    function jumpToSummary() {
-      const flow = visibleFlow();
-      currentIndex = flow.indexOf("summary");
-      render();
-    }
-
-    function restart() {
-      answers = {};
-      currentIndex = 0;
-      termination = null;
-      errorText = "";
-      render();
-    }
-
-    function downloadJson() {
-      const payload = JSON.stringify(answers, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "video_channel_game_survey_demo_answers.json";
-      link.click();
-      URL.revokeObjectURL(url);
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
     }
 
     function escapeAttr(value) {
-      return String(value || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
+      return escapeHtml(value);
     }
 
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    window.__surveyDemo = {
+      getState: () => ({
+        currentIndex,
+        finished,
+        terminated,
+        current: visibleQuestions()[currentIndex] ? visibleQuestions()[currentIndex].id : null,
+        visible: visibleQuestions().map(q => q.id),
+        answers: JSON.parse(JSON.stringify(answers))
+      }),
+      reset,
+      next,
+      prev,
+      setSingle,
+      setText,
+      toggleMultiById: (id, code) => toggleMulti(questionById(id), code),
+      setMatrixById: (id, rowCode, colCode, checked = true) => setMatrix(questionById(id), rowCode, colCode, checked)
+    };
     render();
   </script>
 </body>
